@@ -15,11 +15,12 @@
   {
     "id": "voicestudio",
     "name": "VoiceStudio",
-    "summary": "Design voices, transcribe audio and dub video with local models.",
+    "summary": "Master audio in VoiceStudio and export a WAV from your session.",
     "category": "Audio",
     "language": "Python",
-    "tip": "The CPU edition includes the full web studio. Models are installed separately and may require accepting additional terms. Use only authorized audio.",
+    "tip": "Set a peak level, compare clips in the gallery and download a WAV. Try the sample chime or generate speech when ElevenLabs is enabled.",
     "repository": "debpalash/VoiceStudio",
+    "pilot": "https://repo-arcade-play.onrender.com/try/voicestudio",
     "revision": "941939f6a75fe71b21fe3d62d9de0f4795b8bc4a",
     "version": "v0.6.1",
     "cover": "/covers/voice.svg"
@@ -27,11 +28,12 @@
   {
     "id": "immich",
     "name": "Immich",
-    "summary": "Organize photos, browse a timeline and find images with smart search.",
+    "summary": "Organize photos, browse a timeline and create albums.",
     "category": "Photography",
     "language": "TypeScript",
-    "tip": "Explore a self-hosted photo library with its own search engine. Use disposable sample images only.",
+    "tip": "Create a temporary admin account and use disposable sample images only. AI search and face recognition are unavailable in this trial.",
     "repository": "immich-app/immich",
+    "pilot": "https://repo-arcade-play.onrender.com/try/immich",
     "revision": "5442733f593aea9b5e826e476fc23ec2e21408da",
     "version": "v4.0.0",
     "cover": "/covers/immich.svg"
@@ -44,6 +46,7 @@
     "language": "TypeScript",
     "tip": "Try the CRM with fictional companies, contacts and deals. Keep personal email and calendar accounts disconnected.",
     "repository": "twentyhq/twenty",
+    "pilot": "https://repo-arcade-play.onrender.com/try/twenty",
     "revision": "2dd25c552250cb10018005e0199ed7568fd0d41c",
     "version": "v2.74.0",
     "cover": "/covers/twenty.svg"

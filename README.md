@@ -4,7 +4,7 @@ A terminal-inspired catalog of GitHub projects that visitors can try in a hosted
 
 ![The Repo Arcade catalog](docs/arcade.png)
 
-**Current status** — The [catalog](https://repo-arcade.onrender.com/) and the [invite-only GNM launcher](https://repo-arcade-play.onrender.com/try/gnm) are hosted on Render. GNM Details checks availability before offering Run. The launcher requires a dedicated key and invite before it accepts requests. The four application stacks have been tested locally. The [hosting comparison](docs/hosting.md) separates the current GNM pilot from the four-project cost estimates. Download [the interactive calculator](docs/costs.html) to model your own traffic and credits.
+The [catalog](https://repo-arcade.onrender.com/) and [invite-only launcher](https://repo-arcade-play.onrender.com/) run on Render. Details checks availability before offering Run. The launcher starts disposable Daytona sessions for GNM, VoiceStudio, Immich and Twenty. See [app setup and optional ElevenLabs speech](docs/app-pilots.md), [GNM](docs/gnm-pilot.md), the [hosting comparison](docs/hosting.md) and [cost calculator](docs/costs.html).
 
 Open Details to visit the main GitHub repository. Source opens the exact version for this build. The theme menu also offers Pause scene. The animation respects reduced motion preferences.
 

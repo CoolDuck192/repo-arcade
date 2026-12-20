@@ -74,13 +74,18 @@ export default function Arcade({projects, computer, children}: Props) {
     const controller = new AbortController()
     const timer = setTimeout(()=>controller.abort(),65000)
     let current = true
-    fetch(new URL("/trial-config",preview.pilot),{signal:controller.signal,credentials:"omit"})
+    const config = new URL("/trial-config",preview.pilot)
+    config.searchParams.set("project",preview.id)
+    fetch(config,{signal:controller.signal,credentials:"omit"})
       .then(async response=>{
         if(!response.ok) throw Error("Pilot offline")
         const data = await response.json()
         if(!current) return
-        if(data.configured === true) {
-          setPilotNote(data.invite ? "Private pilot · Invite required" : "Pilot available")
+        if(data.configured === true && data.project===preview.id) {
+          const availability = data.invite ? "Private pilot · Invite required" : "Pilot available"
+          setPilotNote(preview.id==="voicestudio"
+            ? availability+(data.speech ? " · ElevenLabs enabled" : " · Sample audio only")
+            : availability)
           setPreview({...preview,launch:preview.pilot})
         } else setPilotNote("Private pilot · Activation pending")
       })

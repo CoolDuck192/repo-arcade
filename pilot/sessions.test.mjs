@@ -5,9 +5,9 @@ import { createApp } from "./app.mjs"
 import { shouldVerify, verifyRelease } from "./verify-release.mjs"
 
 function simulated() {
-  const t = {now: 10, launches:[], deleted:0, revoked:0, activity:0}
+  const t = {now: Date.now(), launches:[], deleted:0, revoked:0, activity:0}
   const machine={
-    autoDeleteInterval:0, autoDestroyAt:new Date(30*60_000+10).toISOString(),
+    autoDeleteInterval:0, autoDestroyAt:new Date(30*60_000+t.now).toISOString(),
     networkBlockAll:true,public:false,
     process:{ executeCommand:async()=>({exitCode:0}) },
     getSignedPreviewUrl:async()=>({url:"https://example.invalid",token:"temporary"}),

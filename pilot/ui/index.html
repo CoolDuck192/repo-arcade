@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <title>GNM Head · Repo Arcade</title>
+  <title>Launch · Repo Arcade</title>
   <link rel="stylesheet" href="/pilot/style.css">
-  <script src="/pilot/trial.js" defer></script>
+  <script src="/pilot/trial.js" type="module"></script>
 </head>
 <body>
   <header>
@@ -14,22 +14,64 @@
     <div class="tools"><output id="timer" aria-live="off"></output><button id="end" hidden>End session</button></div>
   </header>
   <main>
-    <section id="launch">
-      <img src="/covers/gnm.svg" alt="">
+    <section id="launch" hidden>
+      <img id="cover" alt="">
       <div>
-        <small>&gt; GOOGLE / GNM • PILOT</small>
-        <h1>GNM Head</h1>
-        <p>Explore a 3D head in a private Daytona session. Try changing its expression, then drag the model to see it from another angle.</p>
+        <small id="slug"></small>
+        <h1 id="name"></h1>
+        <p id="intro"></p>
         <p>Use sample data only. Your session is deleted when you end it, after three minutes away, or after 30 minutes.</p>
         <form id="entry">
           <label id="invite-field" hidden>Invite code<input id="invite" autocomplete="off" type="password" maxlength="256"></label>
           <button id="start" disabled>Start session →</button>
         </form>
         <p id="status" role="status"></p>
-        <a class="source" href="https://github.com/google/GNM" target="_blank" rel="noopener noreferrer">github.com/google/GNM ↗</a>
+        <a class="source" target="_blank" rel="noopener noreferrer"></a>
       </div>
     </section>
     <iframe title="GNM Head viewer" id="viewer" hidden></iframe>
+    <section id="native" hidden>
+      <div>
+        <small>&gt; PRIVATE SESSION • READY</small>
+        <h1 id="app-name"></h1>
+        <p id="guide"></p>
+        <p>Keep this tab open. Close the app tab or select End session to delete your sandbox. Keep the temporary app link private.</p>
+        <button type="button" id="open"></button>
+        <p id="app-status" role="status"></p>
+        <a class="source" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </section>
+    <section id="studio" hidden>
+      <div>
+        <small>&gt; DEBPALASH / VOICESTUDIO • 0.6.1</small>
+        <h1>VoiceStudio</h1>
+        <p id="voice-intro"></p>
+        <form id="mixer">
+          <fieldset id="modes">
+            <legend>Source</legend>
+            <label><input type="radio" name="mode" value="sample" checked> Arcade chime</label>
+            <label><input type="radio" name="mode" value="speech"> George · ElevenLabs</label>
+          </fieldset>
+          <div id="speech" hidden>
+            <label for="line">Script <output id="chars"></output></label>
+            <textarea id="line" rows="3" autocomplete="off">Welcome to Repo Arcade. Pick a project and give it a spin.</textarea>
+            <p>Generate speech sends this text to ElevenLabs and uses credits. Use fictional text only.</p>
+          </div>
+          <label for="peak">Peak level</label>
+          <select id="peak">
+            <option value="-2">−2 dBFS · Loud</option>
+            <option value="-6" selected>−6 dBFS · Balanced</option>
+            <option value="-12">−12 dBFS · Soft</option>
+          </select>
+          <button id="render"></button>
+          <p id="result" role="status"></p>
+        </form>
+        <h2>Session gallery</h2>
+        <p id="empty">Processed clips appear here. Download any you want to keep before ending your session.</p>
+        <div id="clips"></div>
+        <a class="source" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </section>
   </main>
 </body>
 </html>

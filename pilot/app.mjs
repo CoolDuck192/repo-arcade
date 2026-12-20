@@ -2,6 +2,8 @@ import express from "express"
 import { timingSafeEqual } from "node:crypto"
 import { fileURLToPath } from "node:url"
 import { Sessions } from "./sessions.mjs"
+import { projects } from "./config.mjs"
+import { renderTake,takeLimit,textLimit,sampleLimit } from "./voice.mjs"
 
 const assets = fileURLToPath(new URL("./ui",import.meta.url))
 const site = fileURLToPath(new URL("../dist-pilot",import.meta.url))
@@ -12,12 +14,14 @@ function equal(a,b) {
     timingSafeEqual(Buffer.from(a),Buffer.from(b))
 }
 
-export function createApp(client, {origin, invite, budget=3, local=false}) {
+export function createApp(client, {origin, invite, budget=3, local=false,
+  enabled=Object.keys(projects),elevenKey=""}) {
   if(new URL(origin).origin !== origin) throw Error("Set the exact pilot origin")
   if(!local && (!origin.startsWith("https://") || (client && (!invite || invite.length<24))))
     throw Error("Set HTTPS origin and a private ARCADE_INVITE")
   if(!Number.isSafeInteger(budget) || budget<1 || budget>20) throw Error("Invalid trial limit")
   const sessions = new Sessions(client,{budget})
+  const available=project=>Boolean(client)&&typeof project==="string"&&Object.hasOwn(projects,project)&&enabled.includes(project)
   const app = express()
   app.disable("x-powered-by")
   app.disable("etag")
@@ -32,7 +36,7 @@ export function createApp(client, {origin, invite, budget=3, local=false}) {
     next()
   })
   app.get("/healthz",(_req,res)=>res.json({status:"ok",configured:Boolean(client)}))
-  app.use("/api",express.json({limit:"1kb"}),(req,res,next)=>{
+  app.use("/api",express.json({limit:"3kb"}),(req,res,next)=>{
     res.set("Cache-Control","private, no-store")
     if(!client) return res.sendStatus(503)
     if(req.method!=="POST" || typeof req.body?.id!=="string" || !/^[a-f0-9]{64}$/.test(req.body.id))
@@ -45,25 +49,43 @@ export function createApp(client, {origin, invite, budget=3, local=false}) {
     if(attempts.length>=20) return res.sendStatus(429)
     attempts.push(now)
     if(invite && !equal(req.body.invite,invite)) return res.sendStatus(403)
-    const result=sessions.start(req.body.id)
+    const project=req.body.project ?? "gnm"
+    if(!available(project)) return res.sendStatus(503)
+    const result=sessions.start(req.body.id,project)
     if(["preparing","loading","ready"].includes(result.state)) {
       res.cookie(cookieName,req.body.id,{...cookieOptions,maxAge:30*60_000})
     }
     res.json(result)
   })
   app.post("/api/status",(req,res)=>res.json(sessions.touch(req.body.id)))
+  function authorized(req,project) {
+    const s=sessions.active
+    return s && s.project===project && !s.ending && s.state==="ready" && sessions.clock()<s.deadline &&
+      req.headers.cookie?.split("; ").includes(cookieName+"="+s.id) ? s : null
+  }
+  app.post("/api/voice",(req,res)=>{
+    const s=authorized(req,"voicestudio")
+    if(!s||s.id!==req.body.id) return res.sendStatus(403)
+    return renderTake(s,req.body,elevenKey,res)
+  })
+  // Only full web applications use a short-lived, single-port URL in a separate tab.
+  app.post("/api/open",(req,res)=>{
+    const project=sessions.active?.project
+    const s=authorized(req,project)
+    if(!s||!projects[project]?.native||s.id!==req.body.id) return res.sendStatus(403)
+    res.json({url:new URL(projects[project].path||"/",s.preview.url).href})
+  })
   app.post("/api/end",(req,res)=>{
     void sessions.end(req.body.id)
     if(req.headers.cookie?.split("; ").includes(cookieName+"="+req.body.id)) res.clearCookie(cookieName,cookieOptions)
     res.json({state:"ending"})
   })
-  // Forward only fixed viewer routes. Neither Daytona credentials nor signed URLs reach the browser.
+  // GNM uses fixed viewer routes. Its preview URL stays on the server.
   app.use(express.raw({type:"multipart/form-data",limit:6_010_000}),async(req,res,next)=>{
     const photo = req.method==="POST" && req.path==="/predict"
     if(!photo && !(req.method==="GET" && files.has(req.path))) return next()
-    const s=sessions.active
-    if(!s || s.ending || s.state!=="ready" || !req.headers.cookie?.split("; ").includes(cookieName+"="+s.id))
-      return res.sendStatus(403)
+    const s=authorized(req,"gnm")
+    if(!s) return res.sendStatus(403)
     if(photo && !Buffer.isBuffer(req.body)) return res.sendStatus(400)
     if(req.originalUrl.length>512) return res.sendStatus(414)
     const addr = new URL(s.preview.url)
@@ -87,11 +109,19 @@ export function createApp(client, {origin, invite, budget=3, local=false}) {
       res.send(Buffer.from(await result.arrayBuffer()))
     } catch { res.sendStatus(502) }
   })
-  app.get("/try/gnm",(_req,res)=>res.sendFile("index.html",{root:assets}))
-  app.get("/trial-config",(_req,res)=>res.set({
-    "Cache-Control":"no-store",
-    "Access-Control-Allow-Origin":"*"
-  }).json({invite:Boolean(invite),configured:Boolean(client)}))
+  app.get("/try/:project",(req,res)=>{
+    if(!Object.hasOwn(projects,req.params.project)) return res.sendStatus(404)
+    res.set("Content-Security-Policy","default-src \x27self\x27; media-src blob:; frame-ancestors \x27none\x27; base-uri \x27none\x27; form-action \x27self\x27")
+    res.sendFile("index.html",{root:assets})
+  })
+  app.get("/trial-config",(req,res)=>{
+    const project=req.query.project ?? "gnm"
+    if(typeof project!=="string" || !Object.hasOwn(projects,project)) return res.sendStatus(404)
+    res.set({"Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}).json({
+      project,invite:Boolean(invite),configured:available(project),
+      ...(project==="voicestudio"?{speech:Boolean(elevenKey),takeLimit,textLimit,sampleLimit}:{})
+    })
+  })
   app.use("/pilot",express.static(assets,{index:false}))
   if(!local) app.get("/",(_req,res)=>res.redirect("https://repo-arcade.onrender.com/"))
   app.use(express.static(site,{index:"index.html"}))

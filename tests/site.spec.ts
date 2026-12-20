@@ -73,7 +73,8 @@ test("details only enable Run when the pilot is configured and never start a ses
   let starts=0
   await page.route("https://repo-arcade-play.onrender.com/**",route=>{
     if(route.request().method()!=="GET") starts++
-    return route.fulfill({headers:{"Access-Control-Allow-Origin":"*"},json:{configured:available,invite:true}})
+    const project=new URL(route.request().url()).searchParams.get("project")
+    return route.fulfill({headers:{"Access-Control-Allow-Origin":"*"},json:{project,configured:available,invite:true}})
   })
   await page.goto("/")
   await page.waitForSelector("astro-island:not([ssr])")
@@ -87,6 +88,10 @@ test("details only enable Run when the pilot is configured and never start a ses
   await open.click()
   await expect(dialog).toContainText("Invite required")
   await expect(dialog.getByRole("link",{name:/Run GNM/})).toHaveAttribute("href","https://repo-arcade-play.onrender.com/try/gnm")
+  await page.keyboard.press("Escape")
+  await page.getByRole("button",{name:"About VoiceStudio"}).click()
+  await expect(dialog).toContainText("Sample audio only")
+  await expect(dialog.getByRole("link",{name:/Run VoiceStudio/})).toHaveAttribute("href","https://repo-arcade-play.onrender.com/try/voicestudio")
   expect(starts).toBe(0)
 })
 test("project details link to each repository and the exact source build",async({page})=>{
