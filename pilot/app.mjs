@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import { Sessions } from "./sessions.mjs"
 import { projects } from "./config.mjs"
 import { renderTake,takeLimit,textLimit,sampleLimit } from "./voice.mjs"
+import { desktopRequest } from "./argus.mjs"
 
 const assets = fileURLToPath(new URL("./ui",import.meta.url))
 const site = fileURLToPath(new URL("../dist-pilot",import.meta.url))
@@ -71,6 +72,11 @@ export function createApp(client, {origin, invite, temporaryInvite, budget=3, lo
     return s && s.project===project && !s.ending && s.state==="ready" && sessions.clock()<s.deadline &&
       req.headers.cookie?.split("; ").includes(cookieName+"="+s.id) ? s : null
   }
+  app.post(["/api/desktop/frame","/api/desktop/input"],(req,res)=>{
+    const s=authorized(req,"argus")
+    if(!s||s.id!==req.body.id) return res.sendStatus(403)
+    return desktopRequest(s,req,res)
+  })
   app.post("/api/voice",(req,res)=>{
     const s=authorized(req,"voicestudio")
     if(!s||s.id!==req.body.id) return res.sendStatus(403)

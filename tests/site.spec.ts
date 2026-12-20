@@ -96,6 +96,10 @@ test("details only enable Run when the pilot is configured and never start a ses
   await page.getByRole("button",{name:"About VoiceStudio"}).click()
   await expect(dialog).toContainText("Sample audio only")
   await expect(dialog.getByRole("link",{name:/Run VoiceStudio/})).toHaveAttribute("href","https://repo-arcade-play.onrender.com/try/voicestudio")
+  await page.keyboard.press("Escape")
+  await page.getByRole("button",{name:"About Argus",exact:true}).click()
+  await expect(dialog).toContainText("Windows desktop")
+  await expect(dialog.getByRole("link",{name:/Run Argus/})).toHaveAttribute("href","https://repo-arcade-play.onrender.com/try/argus")
   expect(starts).toBe(0)
 })
 test("project details link to each repository and the exact source build",async({page})=>{

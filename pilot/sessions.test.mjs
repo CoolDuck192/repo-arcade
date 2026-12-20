@@ -30,6 +30,8 @@ test("release check requires an exact commit and a narrow time window",()=>{
     assert.equal(allowed(flag),false)
   }
   assert.equal(allowed(sha+"@200"),true)
+  assert.equal(allowed(sha+"@200@argus"),true)
+  assert.equal(allowed(sha+"@200@unreviewed"),false)
 })
 
 test("release check exercises the real invite and proxy routes and deletes its own session",async t=>{

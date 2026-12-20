@@ -30,6 +30,25 @@
       </div>
     </section>
     <iframe title="GNM Head viewer" id="viewer" hidden></iframe>
+    <section id="desktop" hidden aria-label="Argus on Windows">
+      <div id="display">
+        <canvas id="screen" width="1024" height="768" tabindex="0" role="application" aria-label="Windows desktop running Argus" aria-describedby="desktop-help"></canvas>
+        <output id="connection" role="status">Connecting to the desktop…</output>
+      </div>
+      <aside>
+        <small>&gt; WINDOWS • PRIVATE VM</small>
+        <h1>Argus</h1>
+        <p id="desktop-help">Choose <strong>Skip</strong> or finish setup, then click inside Windows to type, scroll or right-click. These readings come from your session.</p>
+        <nav id="jump" aria-label="Argus shortcuts"></nav>
+        <div class="display-options">
+          <button id="toggle-app" title="Send Ctrl + Alt + Esc to Windows">Show / hide</button>
+          <button id="fullscreen">Full screen</button>
+        </div>
+        <p>History starts now. External connections, in-app updates and physical sensors are unavailable.</p>
+        <a href="https://github.com/Ray-lea/Argus/blob/v0.9.1/docs-en/guide/README.md" target="_blank" rel="noopener noreferrer">User guide ↗</a>
+        <a class="source" target="_blank" rel="noopener noreferrer"></a>
+      </aside>
+    </section>
     <section id="native" hidden>
       <div>
         <small>&gt; PRIVATE SESSION • READY</small>

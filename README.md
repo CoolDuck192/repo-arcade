@@ -10,7 +10,7 @@ Open Details to visit the upstream repository. Source opens the reviewed revisio
 
 ## PikaPods catalog
 
-The catalog includes all 136 projects on the reference list and two additional projects. See the [browser and cleanup checks for the 134 additions](docs/trial-checks.md). Trials start at the first screen and may require temporary setup.
+The catalog includes all 136 projects on the reference list, GNM, VoiceStudio and [Argus for Windows](docs/argus.md). See the [browser and cleanup checks for the 134 additions](docs/trial-checks.md). Trials start at the first screen and may require temporary setup.
 
 The [134-app expansion budget](docs/expansion.md), [desktop calculator](docs/expansion.html), [per-app table](docs/expansion.csv) and [private configurations](deploy/catalog/README.md) cover 134 projects beyond the original four. [Trial status](deploy/catalog/releases.json) controls the launcher and catalog. The budget models a snapshot per project. The deployed setup uses shared dependency snapshots and on-demand app images. Run `npm run expansion` to refresh the estimates. A local `npm run preview:estimate` after a production build includes the additional calculator at `/expansion.html`.
 

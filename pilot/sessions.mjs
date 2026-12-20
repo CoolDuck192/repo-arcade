@@ -2,6 +2,7 @@ import { randomUUID,randomBytes } from "node:crypto"
 import {readFile} from "node:fs/promises"
 import { idleMinutes, ttlMinutes, trialConfig, projects } from "./config.mjs"
 import {imageRequest,isolation,launchImage,probeImage} from "./images.mjs"
+import {startArgus} from "./argus.mjs"
 
 const minute = 60_000
 const coldLimit = 440_000
@@ -63,15 +64,24 @@ export class Sessions {
     if(s.ending) return
     s.requested = true
     const def=projects[s.project]
-    const {snapshot, port, command, check}=def
     const opts={...trialConfig,name:s.name,labels:{...trialConfig.labels,project:s.project}}
-    const request=def.dynamic?imageRequest(def):{snapshot}
+    const request=def.dynamic?imageRequest(def):{snapshot:def.snapshot}
     const machine = s.machine = await this.client.create({...opts,...request}, {timeout:360})
     if(s.ending) return
     isolation(machine)
     s.deadline = Math.min(s.deadline, Date.parse(machine.autoDestroyAt))
     if(!Number.isFinite(s.deadline)) throw Error("Missing expiry")
     s.state = "loading"
+    if(def.desktop) await startArgus(s)
+    else await this.bootWeb(s,machine,def,opts)
+    if(s.ending) return
+    s.state = "ready"
+    s.lastRefresh = this.clock()
+    console.log("Trial ready in",this.clock()-s.created,"ms")
+  }
+
+  async bootWeb(s,machine,def,opts) {
+    const {port,command,check}=def
     s.preview = await machine.getSignedPreviewUrl(port, Math.max(1, Math.floor((s.deadline - this.clock())/1000)))
     const address=new URL(s.preview.url)
     if(address.protocol!=="https:") throw Error("Unexpected preview transport")
@@ -81,10 +91,6 @@ export class Sessions {
       if(s.ending)return
       if(!await probeImage(s,def,["baserow","moodle"].includes(s.project)?290:135))throw Error("Application unavailable")
     }else await this.bootOriginal(s,machine,address,{command,port,check})
-    if(s.ending) return
-    s.state = "ready"
-    s.lastRefresh = this.clock()
-    console.log("Trial ready in",this.clock()-s.created,"ms")
   }
 
   async bootOriginal(s,machine,address,{command,port,check}){

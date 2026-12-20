@@ -8,6 +8,7 @@ export const port = 8000
 export const idleMinutes = 3
 export const ttlMinutes = 30
 export const projects = {
+  argus: {snapshot:"windows-medium",desktop:true},
   ...Object.fromEntries(Object.entries(releases).filter(([,v])=>v==="ready"||v==="isolated")
     .map(([id,mode])=>[id,{...definition(id),detached:mode==="isolated"}])),
   gnm: {snapshot, port, check:"/mesh", command:"bash /home/daytona/arcade/start.sh"},

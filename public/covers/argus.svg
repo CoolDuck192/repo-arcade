@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 68" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bg" r=".76"><stop stop-color="#193d58"/><stop offset="1" stop-color="#11152a"/></radialGradient>
+    <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path fill="#8deaff" opacity=".23" d="M2 2h.7v.7H2z"/></pattern>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h144v68H0z"/><path fill="url(#grid)" d="M0 0h144v68H0z"/>
+  <path fill="#0b132b" stroke="#61b6d3" stroke-width="1.5" d="M39 12h66v3h3v38h-3v3H39v-3h-3V15h3z"/>
+  <path fill="#234b68" d="M37 16h3v-3h64v3h3v5H37z"/>
+  <path fill="#8deaff" d="M41 16h3v3h-3zm6 0h3v3h-3zm6 0h3v3h-3zm42 1h8v1h-8z"/>
+  <path fill="#377294" d="M42 27h12v2H42zm0 6h8v2h-8zm0 6h12v2H42zm0 6h9v2h-9z"/>
+  <path fill="url(#grid)" d="M60 24h44v27H60z"/>
+  <path fill="none" stroke="#71ffd1" stroke-width="2" d="M59 40h7v-6h4v6h5V27h5v20h5V36h5v5h5v-9h5v5h4"/>
+  <path fill="#6de7fa" d="M18 19h2v2h2v2h-2v2h-2v-2h-2v-2h2zm104 26h2v2h2v2h-2v2h-2v-2h-2v-2h2zM27 44h2v2h-2zm89-26h2v2h-2z"/>
+</svg>

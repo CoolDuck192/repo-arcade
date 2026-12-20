@@ -50,5 +50,18 @@
     "revision": "2dd25c552250cb10018005e0199ed7568fd0d41c",
     "version": "v2.74.0",
     "cover": "/covers/twenty.svg"
+  },
+  {
+    "id": "argus",
+    "name": "Argus",
+    "summary": "Explore a live Windows task manager, from process trees to CPU history.",
+    "category": "Utilities",
+    "language": "Rust",
+    "tip": "Try all nine pages on a disposable Windows desktop. Choose Skip on the welcome screen to jump in. Monitoring covers the virtual machine. Physical sensors, external connections and in-app updates are unavailable.",
+    "repository": "Ray-lea/Argus",
+    "pilot": "https://repo-arcade-play.onrender.com/try/argus",
+    "revision": "6344fdefdf31cf0af6459530de81d8d256bf0b7c",
+    "version": "v0.9.1 · Windows",
+    "cover": "/covers/argus.svg"
   }
 ]

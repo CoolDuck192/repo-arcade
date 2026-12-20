@@ -1,4 +1,5 @@
 import {studio} from "./studio.js"
+import {desktop} from "./desktop.js"
 const get=id=>document.getElementById(id)
 const entry=get("entry"), frame=get("viewer"), panel=get("launch"), stop=get("end")
 const statusLine=get("status"), start=get("start"), timer=get("timer")
@@ -49,6 +50,8 @@ const guides={
   umami:"Use the initial account admin and password umami. Use a fictional website."
 }
 const meta={
+  argus:{name:"Argus",repo:"Ray-lea/Argus",cover:"argus",loading:"Verifying Argus and opening the Windows desktop…",
+    intro:"Explore all nine pages of Argus on a private Windows machine. Try searching for a process, checking CPU history or editing startup settings. This portable build runs offline with virtual hardware."},
   gnm:{name:"GNM Head",repo:"google/GNM",cover:"gnm",loading:"Loading the GNM model…",
     intro:"Explore a 3D head in a private Daytona session. Try changing its expression, then drag the model to see it from another angle."},
   voicestudio:{name:"VoiceStudio",repo:"debpalash/VoiceStudio",cover:"voice",loading:"Starting VoiceStudio…",
@@ -89,6 +92,7 @@ function reset(message){
   clearInterval(ticking)
   session=null
   studio.close()
+  desktop.close()
   if(appWindow&&!appWindow.closed) appWindow.close()
   appWindow=null
   get("native").hidden=true
@@ -128,6 +132,7 @@ async function poll(id, first=false){
       if(!panel.hidden) {
         panel.hidden=true
         if(project==="voicestudio") studio.open(id,config)
+        else if(project==="argus") desktop.open(id,end)
         else if(meta.guide){
           get("app-name").textContent=meta.name
           get("guide").textContent=meta.guide

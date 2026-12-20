@@ -2,7 +2,7 @@ import { Daytona } from "@daytonaio/sdk"
 import { createApp } from "./app.mjs"
 import { projects } from "./config.mjs"
 import {companions} from "./images.mjs"
-import { shouldVerify, verifyRelease } from "./verify-release.mjs"
+import { verificationTarget, verifyRelease } from "./verify-release.mjs"
 const origin = process.env.ARCADE_ORIGIN || process.env.RENDER_EXTERNAL_URL
 const configured = process.env.DAYTONA_API_KEY && process.env.ARCADE_INVITE?.length >= 24
 let client = null
@@ -28,11 +28,12 @@ const {app,sessions} = createApp(client,{origin,invite:process.env.ARCADE_INVITE
   budget:Number(process.env.ARCADE_TRIAL_LIMIT || 20)})
 const timer = setInterval(()=>sessions.tick(),10_000)
 const server = app.listen(Number(process.env.PORT || 10000),"0.0.0.0")
-if(enabled.includes("fider") && shouldVerify(process.env)){
+const target=verificationTarget(process.env)
+if(target && enabled.includes(target)){
   server.once("listening",async()=>{
-    console.log("Fider release check started")
-    const result=await verifyRelease(server,sessions,origin,process.env.ARCADE_INVITE,"fider").catch(()=>"failed")
-    console.log("Fider release check",result)
+    console.log(target,"release check started")
+    const result=await verifyRelease(server,sessions,origin,process.env.ARCADE_INVITE,target).catch(()=>"failed")
+    console.log(target,"release check",result)
   })
 }
 async function close() {

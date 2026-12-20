@@ -5,9 +5,14 @@ import { setTimeout as wait } from "node:timers/promises"
 // Never schedule a billable check on ordinary deploys, health checks or cold starts.
 export function shouldVerify({ARCADE_VERIFY_RELEASE: flag, RENDER_GIT_COMMIT: revision}, now=Date.now()){
   if(!flag || !revision || !/^[0-9a-f]{40}$/.test(revision)) return false
-  const [commit,deadline,...extra]=flag.split("@")
+  const [commit,deadline,target="fider",...extra]=flag.split("@")
   const remaining=Number(deadline)-now
-  return extra.length===0 && commit===revision && remaining>0 && remaining<=180_000
+  return extra.length===0 && ["fider","argus"].includes(target) && commit===revision && remaining>0 && remaining<=180_000
+}
+
+export function verificationTarget(env){
+  if(!shouldVerify(env))return null
+  return env.ARCADE_VERIFY_RELEASE.split("@")[2]??"fider"
 }
 
 // Exercise the ordinary invite, cookie, proxy and teardown routes inside the launcher.
@@ -23,6 +28,8 @@ export async function verifyRelease(server,sessions,origin,invite,project="gnm")
       headers:{"Content-Type":"application/json",origin,...(sessionCookie?{cookie:sessionCookie}:{})},body:JSON.stringify({id,...body})
     })
     if(!response.ok) throw Error("Unavailable")
+    if(action==="desktop/frame")return {data:Buffer.from(await response.arrayBuffer())}
+    if(action==="desktop/input")return {data:response.status}
     return {data:await response.json(),cookie:response.headers.get("set-cookie")?.split(";")[0]}
   }
   let phase="invite"
@@ -40,7 +47,14 @@ export async function verifyRelease(server,sessions,origin,invite,project="gnm")
     }
     if(state!=="ready") throw Error("Session unavailable")
     phase="viewer"
-    if(project==="hedgedoc"||project==="fider"){
+    if(project==="argus"){
+      const {data:frame}=await post("desktop/frame",{},cookie)
+      if(frame.length<10000||frame[0]!==255||frame[1]!==216)throw Error("Missing desktop")
+      phase="desktop input"
+      const {data:status}=await post("desktop/input",{input:{type:"move",x:300,y:150}},cookie)
+      if(status!==204)throw Error("No input")
+      result="passed Windows desktop"
+    }else if(project==="hedgedoc"||project==="fider"){
       const {data:link}=await post("open",{},cookie)
       let url=new URL(link.url)
       for(let n=0;n<5;n++){
