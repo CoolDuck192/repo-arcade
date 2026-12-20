@@ -50,6 +50,10 @@ const guides={
   umami:"Use the initial account admin and password umami. Use a fictional website."
 }
 const meta={
+  "proof-of-humanity":{name:"Proof of Humanity",repo:"soflomart/proof-of-humanity",cover:"web4",
+    loading:"Starting Web4 and creating your private feed…",
+    intro:"Search the web as it stood on November 29, 2022. The first search asks you to tap eight times. Archive providers receive search terms and addresses. Web4 checks tap timing and how you type a post. Posts disappear when this trial ends.",
+    guide:"Choose Search and complete the eight-tap check. Try spacejam.com in Old web, or type a short post in Write and check your private Human feed. Some archived pages may load slowly or be unavailable."},
   argus:{name:"Argus",repo:"Ray-lea/Argus",cover:"argus",loading:"Verifying Argus and opening the Windows desktop…",
     intro:"Explore all nine pages of Argus on a private Windows machine. Try searching for a process, checking CPU history or editing startup settings. This portable build runs offline with virtual hardware."},
   gnm:{name:"GNM Head",repo:"google/GNM",cover:"gnm",loading:"Loading the GNM model…",

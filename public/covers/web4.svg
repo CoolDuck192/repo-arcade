@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 68" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="sky" r=".7"><stop stop-color="#422f69"/><stop offset="1" stop-color="#17132c"/></radialGradient>
+    <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path fill="#cdaaff" opacity=".25" d="M2 2h.7v.7H2z"/></pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h144v68H0z"/><path fill="url(#grid)" d="M0 0h144v68H0z"/>
+  <g stroke="#dcbdff" stroke-width="2" fill="none">
+    <circle cx="67" cy="33" r="21" fill="#211c42"/><ellipse cx="67" cy="33" rx="10" ry="21"/>
+    <path d="M46 33h42M67 12v42M50 21h34M50 45h34"/>
+  </g>
+  <path fill="#fdf19e" stroke="#1c172e" stroke-width="1.5" d="M77 31v23l6-6 5 10 5-3-5-10h9z"/>
+  <path fill="#ffe990" d="M22 20h2v3h3v2h-3v3h-2v-3h-3v-2h3zm89 20h2v2h2v2h-2v2h-2v-2h-2v-2h2zM34 47h2v2h-2zm65-31h2v2h-2z"/>
+</svg>

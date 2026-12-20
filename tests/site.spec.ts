@@ -100,6 +100,12 @@ test("details only enable Run when the pilot is configured and never start a ses
   await page.getByRole("button",{name:"About Argus",exact:true}).click()
   await expect(dialog).toContainText("Windows desktop")
   await expect(dialog.getByRole("link",{name:/Run Argus/})).toHaveAttribute("href","https://repo-arcade-play.onrender.com/try/argus")
+  await page.keyboard.press("Escape")
+  const command=page.getByRole("textbox")
+  await command.fill("run web4")
+  await command.press("Enter")
+  await expect(dialog).toContainText("eight-tap")
+  await expect(dialog.getByRole("link",{name:/Run Proof of Humanity/})).toHaveAttribute("href","https://repo-arcade-play.onrender.com/try/proof-of-humanity")
   expect(starts).toBe(0)
 })
 test("project details link to each repository and the exact source build",async({page})=>{

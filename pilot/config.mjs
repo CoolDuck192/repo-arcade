@@ -1,4 +1,5 @@
 import {definition} from "./images.mjs"
+import {web4} from "./web4.mjs"
 import releases from "../deploy/catalog/releases.json" with {type:"json"}
 
 export const snapshot = "repo-arcade-gnm-90ba15b"
@@ -8,6 +9,7 @@ export const port = 8000
 export const idleMinutes = 3
 export const ttlMinutes = 30
 export const projects = {
+  "proof-of-humanity":web4,
   argus: {snapshot:"windows-medium",desktop:true},
   ...Object.fromEntries(Object.entries(releases).filter(([,v])=>v==="ready"||v==="isolated")
     .map(([id,mode])=>[id,{...definition(id),detached:mode==="isolated"}])),

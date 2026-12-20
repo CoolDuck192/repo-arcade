@@ -7,7 +7,7 @@ export function shouldVerify({ARCADE_VERIFY_RELEASE: flag, RENDER_GIT_COMMIT: re
   if(!flag || !revision || !/^[0-9a-f]{40}$/.test(revision)) return false
   const [commit,deadline,target="fider",...extra]=flag.split("@")
   const remaining=Number(deadline)-now
-  return extra.length===0 && ["fider","argus"].includes(target) && commit===revision && remaining>0 && remaining<=180_000
+  return extra.length===0 && ["fider","argus","proof-of-humanity"].includes(target) && commit===revision && remaining>0 && remaining<=180_000
 }
 
 export function verificationTarget(env){
@@ -54,6 +54,20 @@ export async function verifyRelease(server,sessions,origin,invite,project="gnm")
       const {data:status}=await post("desktop/input",{input:{type:"move",x:300,y:150}},cookie)
       if(status!==204)throw Error("No input")
       result="passed Windows desktop"
+    }else if(project==="proof-of-humanity"){
+      const {data:link}=await post("open",{},cookie)
+      const check=(path,headers={})=>fetch(new URL(path,link.url),{
+        headers:{"X-Daytona-Skip-Preview-Warning":"true",...headers},redirect:"error",signal:AbortSignal.timeout(12000)
+      })
+      const robots=await check("/robots.txt")
+      if(!robots.ok||robots.headers.get("x-web4-protocol")!=="web4/0.4"||!(await robots.text()).includes("Disallow: /"))
+        throw Error("Web4 unavailable")
+      phase="Web4 protection"
+      const agent=await check("/",{"x-web4-agent":"Repo Arcade release check"})
+      const feed=await check("/api/posts")
+      if(agent.status!==403||!(await agent.text()).includes("E_AGENT_BLOCKED")||
+         feed.status!==401||(await feed.json()).error!=="E_NOT_HUMAN")throw Error("Web4 gate unavailable")
+      result="passed Web4 app and gate"
     }else if(project==="hedgedoc"||project==="fider"){
       const {data:link}=await post("open",{},cookie)
       let url=new URL(link.url)

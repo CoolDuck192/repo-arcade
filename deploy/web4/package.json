@@ -1,0 +1,6 @@
+{
+  "name": "repo-arcade-web4",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.18"}
+}

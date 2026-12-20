@@ -20,8 +20,11 @@ export function definition(id){
   if(proxied.has(id))return {native:true,dynamic:true,port:14888,localPort:port,path:paths[id]||"/",profile}
   return {native:true,dynamic:true,port,path:paths[id]||"/",profile}
 }
-export function isolation(vm){
-  if(vm.public||vm.autoDeleteInterval!==0||!vm.autoDestroyAt||!vm.networkBlockAll)
+export function isolation(vm,domains){
+  const restricted=domains
+    ? !vm.networkBlockAll && !vm.networkAllowList && vm.domainAllowList?.split(",").sort().join(",")===domains
+    : vm.networkBlockAll
+  if(vm.public||vm.autoDeleteInterval!==0||!vm.autoDestroyAt||!restricted)
     throw Error("Trial isolation unavailable")
 }
 function parameters(s,origin,names){

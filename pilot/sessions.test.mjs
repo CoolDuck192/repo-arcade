@@ -31,6 +31,7 @@ test("release check requires an exact commit and a narrow time window",()=>{
   }
   assert.equal(allowed(sha+"@200"),true)
   assert.equal(allowed(sha+"@200@argus"),true)
+  assert.equal(allowed(sha+"@200@proof-of-humanity"),true)
   assert.equal(allowed(sha+"@200@unreviewed"),false)
 })
 

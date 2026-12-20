@@ -63,5 +63,18 @@
     "revision": "6344fdefdf31cf0af6459530de81d8d256bf0b7c",
     "version": "v0.9.1 · Windows",
     "cover": "/covers/argus.svg"
+  },
+  {
+    "id": "proof-of-humanity",
+    "name": "Proof of Humanity",
+    "summary": "Search the archived web and see how Web4 scores your typing.",
+    "category": "Search",
+    "language": "TypeScript",
+    "tip": "Complete the eight-tap check, search for Space Jam or try Old web. Search terms go to external archive services. Posts stay in this private trial and disappear when it ends.",
+    "repository": "soflomart/proof-of-humanity",
+    "pilot": "https://repo-arcade-play.onrender.com/try/proof-of-humanity",
+    "revision": "94ed202b7b518b77e178481900e6085fc6f6d987",
+    "version": "Web4 beta · 94ed202",
+    "cover": "/covers/web4.svg"
   }
 ]

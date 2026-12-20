@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises"
 import { idleMinutes, ttlMinutes, trialConfig, projects } from "./config.mjs"
 import {imageRequest,isolation,launchImage,probeImage} from "./images.mjs"
 import {startArgus} from "./argus.mjs"
+import {uploadWeb4} from "./web4.mjs"
 
 const minute = 60_000
 const coldLimit = 440_000
@@ -65,10 +66,14 @@ export class Sessions {
     s.requested = true
     const def=projects[s.project]
     const opts={...trialConfig,name:s.name,labels:{...trialConfig.labels,project:s.project}}
+    if(def.domainAllowList){
+      delete opts.networkBlockAll
+      opts.domainAllowList=def.domainAllowList
+    }
     const request=def.dynamic?imageRequest(def):{snapshot:def.snapshot}
     const machine = s.machine = await this.client.create({...opts,...request}, {timeout:360})
     if(s.ending) return
-    isolation(machine)
+    isolation(machine,def.domainAllowList)
     s.deadline = Math.min(s.deadline, Date.parse(machine.autoDestroyAt))
     if(!Number.isFinite(s.deadline)) throw Error("Missing expiry")
     s.state = "loading"
@@ -94,6 +99,10 @@ export class Sessions {
   }
 
   async bootOriginal(s,machine,address,{command,port,check}){
+    if(s.project==="proof-of-humanity"){
+      await uploadWeb4(machine)
+      if(s.ending)return
+    }
     const run="( "+command+" ) > /tmp/arcade.log 2>&1 < /dev/null &"
     if(s.project==="immich"){
       const frame=await readFile(new URL("../deploy/daytona/immich/frame.cjs",import.meta.url))
