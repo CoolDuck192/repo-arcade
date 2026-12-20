@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { Sessions } from "./sessions.mjs"
 import { createApp } from "./app.mjs"
+import { shouldVerify, verifyRelease } from "./verify-release.mjs"
 
 function simulated() {
   const t = {now: 10, launches:[], deleted:0, revoked:0, activity:0}
@@ -21,6 +22,42 @@ function simulated() {
   const sessions=new Sessions(client,{budget:1,clock:()=>t.now})
   return {sessions, t, client, machine}
 }
+
+test("release check requires an exact commit and a narrow time window",()=>{
+  const sha="f".repeat(40)
+  const allowed=(flag)=>shouldVerify({ARCADE_VERIFY_RELEASE:flag,RENDER_GIT_COMMIT:sha},100)
+  for(const flag of [undefined,"off",sha+"@100",sha+"@999999","a".repeat(40)+"@200",sha+"@200@300"]){
+    assert.equal(allowed(flag),false)
+  }
+  assert.equal(allowed(sha+"@200"),true)
+})
+
+test("release check exercises the real invite and proxy routes and deletes its own session",async t=>{
+  const {client,t:stats}=simulated()
+  const origin="https://arcade.example"
+  const invite="a".repeat(32)
+  const {app,sessions}=createApp(client,{origin,invite})
+  const server=app.listen(0,"127.0.0.1")
+  await new Promise(resolve=>server.once("listening",resolve))
+  t.after(()=>server.close())
+  const localFetch=globalThis.fetch
+  t.mock.method(globalThis,"fetch",async (url,init)=>{
+    if(new URL(url).hostname==="127.0.0.1") return localFetch(url,init)
+    assert.equal(new URL(url).hostname,"example.invalid")
+    assert.equal(init.headers.cookie,undefined)
+    assert.equal(init.body,undefined)
+    if(new URL(url).pathname==="/") return new Response("GNM Head")
+    const data=Buffer.alloc(56)
+    data.writeUInt32LE(3,0)
+    data.writeUInt32LE(3,4)
+    return new Response(data)
+  })
+  assert.equal(await verifyRelease(server,sessions,origin,""),"failed at invite")
+  assert.equal(stats.launches.length,0)
+  assert.equal(await verifyRelease(server,sessions,origin,invite),"passed 3 vertices 1 triangles")
+  assert.equal(stats.deleted,1)
+  assert.equal(sessions.active,null)
+})
 
 test("double click, concurrent guests, capability isolation and launch budget",async()=>{
   const {sessions,t} = simulated()

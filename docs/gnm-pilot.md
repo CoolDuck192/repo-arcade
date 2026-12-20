@@ -22,6 +22,12 @@ Save and deploy. The launcher checks access to the configured snapshot on startu
 4. End session and browser page exit both request deletion. Exit notifications can fail. A visible tab sends heartbeats. Three minutes away trigger idle cleanup, and the provider deadline remains in force. The API retries temporary deletion conflicts. A service restart can interrupt a trial. An abandoned sandbox retains the provider expiry.
 5. After tests, inspect [Daytona](https://app.daytona.io/) for remaining resources with labels `app=repo-arcade`, `project=gnm`, `role=trial`. Keep the active snapshot for future starts. Snapshot storage can remain billable. Do not include user trials in snapshots.
 
+## Optional release check
+
+Ordinary deploys and health checks do not start a sandbox. An operator can verify a specific launcher revision on Render by setting `ARCADE_VERIFY_RELEASE` to the full Git SHA, an `@` and a Unix timestamp in milliseconds up to 180 seconds ahead. This is a short window to start the check. Set the variable back to `off` after the deployment starts. A service restart within the window with the flag still enabled can start another check. Run checks with no other trials in progress.
+
+The check uses one billable trial. It calls the invite, viewer, expression and end routes over the internal loopback interface. The Render app log reports `GNM release check` with the stage or mesh counts. Confirm the trial was deleted in Daytona. A cold start may take several minutes. Do not put credentials in the release flag.
+
 ## Rebuild and verify
 
 The deployed snapshot is named `repo-arcade-gnm-90ba15b`. For a new revision, change the pin in `deploy/daytona/prepare.sh`, choose a fresh snapshot name in `pilot/config.mjs`, and update the catalog and Dockerfile together. Use a separate build credential with permissions to create and delete sandboxes. Run `npm ci --prefix pilot` and `npm run snapshot --prefix pilot` in a trusted shell with Daytona credentials. This creates billable resources. The command uses a fresh, time-limited builder, uploads only the named files, installs GNM and Three.js, loads the models, saves the snapshot and removes the builder. Allow several minutes for the snapshot. Inspect its state before retrying a timeout.

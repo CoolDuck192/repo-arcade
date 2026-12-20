@@ -1,0 +1,61 @@
+import { randomBytes } from "node:crypto"
+import { setTimeout as wait } from "node:timers/promises"
+
+// An operator can opt in for one specific revision and a short start window.
+// Never schedule a billable check on ordinary deploys, health checks or cold starts.
+export function shouldVerify({ARCADE_VERIFY_RELEASE: flag, RENDER_GIT_COMMIT: revision}, now=Date.now()){
+  if(!flag || !revision || !/^[0-9a-f]{40}$/.test(revision)) return false
+  const [commit,deadline,...extra]=flag.split("@")
+  const remaining=Number(deadline)-now
+  return extra.length===0 && commit===revision && remaining>0 && remaining<=180_000
+}
+
+// Exercise the ordinary invite, cookie, proxy and teardown routes inside the launcher.
+// No user credentials, cookies, preview URLs or provider errors belong in the result.
+export async function verifyRelease(server,sessions,origin,invite){
+  const address=server.address()
+  if(!address || typeof address==="string" || sessions.active) return "skipped"
+  const base="http://127.0.0.1:"+address.port
+  const id=randomBytes(32).toString("hex")
+  const post=async (action,body={})=>{
+    const response=await fetch(base+"/api/"+action,{
+      method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
+      headers:{"Content-Type":"application/json",origin},body:JSON.stringify({id,...body})
+    })
+    if(!response.ok) throw Error("Unavailable")
+    return {data:await response.json(),cookie:response.headers.get("set-cookie")?.split(";")[0]}
+  }
+  let phase="invite"
+  let result
+  try {
+    const {data,cookie}=await post("start",{invite})
+    if(data.state!=="preparing" || !cookie) throw Error("Start unavailable")
+    phase="provisioning"
+    const deadline=Date.now()+440_000
+    let state=data.state
+    while(state==="preparing" || state==="loading"){
+      if(Date.now()>=deadline) throw Error("Timed out")
+      await wait(1500)
+      state=(await post("status")).data.state
+    }
+    if(state!=="ready") throw Error("Session unavailable")
+    phase="viewer"
+    const get=async path=>{
+      const response=await fetch(base+path,{redirect:"error",headers:{cookie},signal:AbortSignal.timeout(30000)})
+      if(!response.ok) throw Error("Proxy failed")
+      return response
+    }
+    if(!(await (await get("/play")).text()).includes("GNM Head")) throw Error("Missing viewer")
+    phase="expression"
+    const mesh=Buffer.from(await (await get("/mesh?expression=HAPPY&seed=42&intensity=0.85")).arrayBuffer())
+    const vertices=mesh.readUInt32LE(0), indices=mesh.readUInt32LE(4)
+    if(!vertices || !indices || indices%3!==0 || mesh.length!==8+vertices*12+indices*4) throw Error("Incomplete mesh")
+    result="passed "+vertices+" vertices "+indices/3+" triangles"
+  } catch {
+    result="failed at "+phase
+  } finally {
+    await post("end").catch(()=>{})
+    await sessions.end(id)
+  }
+  return sessions.active?.id===id ? "cleanup pending" : result
+}
