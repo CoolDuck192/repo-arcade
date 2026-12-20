@@ -48,9 +48,10 @@ export async function verifyRelease(server,sessions,origin,invite){
     if(!(await (await get("/play")).text()).includes("GNM Head")) throw Error("Missing viewer")
     phase="expression"
     const mesh=Buffer.from(await (await get("/mesh?expression=HAPPY&seed=42&intensity=0.85")).arrayBuffer())
-    const vertices=mesh.readUInt32LE(0), indices=mesh.readUInt32LE(4)
-    if(!vertices || !indices || indices%3!==0 || mesh.length!==8+vertices*12+indices*4) throw Error("Incomplete mesh")
-    result="passed "+vertices+" vertices "+indices/3+" triangles"
+    // The GNM adapter emits a vertex count and a triangle count, both composed of 3 x 32-bit values.
+    const vertices=mesh.readUInt32LE(0), triangles=mesh.readUInt32LE(4)
+    if(!vertices || !triangles || mesh.length!==8+(vertices+triangles)*12) throw Error("Incomplete mesh")
+    result="passed "+vertices+" vertices "+triangles+" triangles"
   } catch {
     result="failed at "+phase
   } finally {
