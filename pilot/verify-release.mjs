@@ -7,7 +7,7 @@ export function shouldVerify({ARCADE_VERIFY_RELEASE: flag, RENDER_GIT_COMMIT: re
   if(!flag || !revision || !/^[0-9a-f]{40}$/.test(revision)) return false
   const [commit,deadline,target="fider",...extra]=flag.split("@")
   const remaining=Number(deadline)-now
-  return extra.length===0 && ["fider","argus","proof-of-humanity"].includes(target) && commit===revision && remaining>0 && remaining<=180_000
+  return extra.length===0 && ["fider","argus","proof-of-humanity","serverbox"].includes(target) && commit===revision && remaining>0 && remaining<=180_000
 }
 
 export function verificationTarget(env){
@@ -68,8 +68,9 @@ export async function verifyRelease(server,sessions,origin,invite,project="gnm")
       if(agent.status!==403||!(await agent.text()).includes("E_AGENT_BLOCKED")||
          feed.status!==401||(await feed.json()).error!=="E_NOT_HUMAN")throw Error("Web4 gate unavailable")
       result="passed Web4 app and gate"
-    }else if(project==="hedgedoc"||project==="fider"){
+    }else if(["hedgedoc","fider","serverbox"].includes(project)){
       const {data:link}=await post("open",{},cookie)
+      if(project==="serverbox"&&!link.login?.password)throw Error("Missing trial password")
       let url=new URL(link.url)
       for(let n=0;n<5;n++){
         const response=await fetch(url,{signal:AbortSignal.timeout(12000),redirect:"manual",

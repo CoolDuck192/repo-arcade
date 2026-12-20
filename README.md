@@ -10,7 +10,7 @@ Open Details to visit the upstream repository. Source opens the reviewed revisio
 
 ## PikaPods catalog
 
-The catalog includes all 136 projects on the reference list, GNM, VoiceStudio, [Argus for Windows](docs/argus.md) and [Proof of Humanity](deploy/web4/README.md). See the [browser and cleanup checks for the 134 additions](docs/trial-checks.md). Trials start at the first screen and may require temporary setup.
+The 145 projects include all 136 on the reference list, GNM, VoiceStudio, [Argus for Windows](docs/argus.md), [Proof of Humanity](deploy/web4/README.md) and [LibreDesk, ServerBox, Dozzle, Kin and Live2D Forge](deploy/extra/README.md). See the [browser and cleanup checks for the 134 PikaPods additions](docs/trial-checks.md). Trials start at the first screen and may require temporary setup.
 
 The [134-app expansion budget](docs/expansion.md), [desktop calculator](docs/expansion.html), [per-app table](docs/expansion.csv) and [private configurations](deploy/catalog/README.md) cover 134 projects beyond the original four. [Trial status](deploy/catalog/releases.json) controls the launcher and catalog. The budget models a snapshot per project. The deployed setup uses shared dependency snapshots and on-demand app images. Run `npm run expansion` to refresh the estimates. A local `npm run preview:estimate` after a production build includes the additional calculator at `/expansion.html`.
 

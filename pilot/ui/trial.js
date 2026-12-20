@@ -50,6 +50,21 @@ const guides={
   umami:"Use the initial account admin and password umami. Use a fictional website."
 }
 const meta={
+  "libredesk":{name:"LibreDesk",repo:"abhinavxd/libredesk",loading:"Installing LibreDesk and starting its private database…",
+    intro:"Set up a help desk, manage contacts and organize support tickets. Try adding a sample contact, creating an inbox and configuring rules. External email delivery is off.",
+    guide:"Open LibreDesk, then return here for the temporary password. Enter System in the Email field."},
+  "serverbox":{name:"ServerBox",repo:"lollipopkit/ServerBox",loading:"Starting the monitoring agent…",
+    intro:"Watch live system metrics in the ServerBox Monitor web panel. Explore CPU, memory, storage and process activity on the sandbox. This desktop trial is read-only. SSH, files, terminals and remote administration are disabled.",
+    guide:"Open ServerBox, then return here for the temporary password. Sign in to view the live dashboard."},
+  "dozzle":{name:"Dozzle",repo:"amir20/dozzle",loading:"Connecting Dozzle to the sample log streams…",
+    intro:"Follow, search and filter live logs from three sample services. Switch to image-worker or edge-cache to compare streams. Dozzle reads sample processes through a local adapter. Docker hosts, shell access and container actions are disabled.",
+    guide:"Choose arcade-api and search for warn. More entries appear every second. Switch to image-worker to compare logs."},
+  "kin":{name:"Kin",repo:"mantrakp04/kin",loading:"Preparing the sample contacts and events…",
+    intro:"Try a desktop adaptation of Kin with sample contacts. It runs Kin’s Convex functions in memory. Phone sync, AI, purchases and outbound notifications are off.",
+    guide:"RSVP to Leo’s launch party, select a friend on the graph and save a reminder to catch up."},
+  "live2d-forge":{name:"Live2D Forge",repo:"pengx17/live2d-forge",loading:"Unpacking the stage, voice clips and Celeste model…",
+    intro:"Explore Celeste’s lighting and lip-sync on the Live2D Forge web stage. Use a WebGPU-capable desktop browser. Desktop model generation, camera tracking and live AI chat are unavailable.",
+    guide:"Drag the lantern, choose a scene and play the English or Chinese voice sample. Open More to try a nod or blink."},
   "proof-of-humanity":{name:"Proof of Humanity",repo:"soflomart/proof-of-humanity",cover:"web4",
     loading:"Starting Web4 and creating your private feed…",
     intro:"Search the web as it stood on November 29, 2022. The first search asks you to tap eight times. Archive providers receive search terms and addresses. Web4 checks tap timing and how you type a post. Posts disappear when this trial ends.",

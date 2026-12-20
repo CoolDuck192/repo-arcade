@@ -1,41 +1,15 @@
-import {createHash} from "node:crypto"
-import {createWriteStream} from "node:fs"
-import {mkdtemp,rm} from "node:fs/promises"
-import {tmpdir} from "node:os"
-import {join} from "node:path"
-import {pipeline} from "node:stream/promises"
+import {uploadRelease} from "./release.mjs"
 import {setTimeout as sleep} from "node:timers/promises"
 
 export const release={
+  name:"Argus",
   url:"https://github.com/Ray-lea/Argus/releases/download/v0.9.1/Argus_0.9.1_x64.exe",
   bytes:60072448,
   sha256:"5a31d747612d70aaa94b4ea3822defb1ca948f0c1aa236446dc56589cd53d541"
 }
 
-// Only the launcher contacts GitHub. Stream the portable release to a private
-// scratch file and verify it before uploading anything to the offline guest.
-export async function uploadArgus(machine,signal) {
-  const dir=await mkdtemp(join(tmpdir(),"argus-"))
-  const file=join(dir,"Argus.exe")
-  try {
-    const response=await fetch(release.url,{signal:AbortSignal.any([signal,AbortSignal.timeout(90_000)])})
-    if(!response.ok || !response.body) throw Error("Argus download failed")
-    const hash=createHash("sha256")
-    let size=0
-    await pipeline(response.body,async function* (stream) {
-      for await(const chunk of stream){
-        size+=chunk.length
-        if(size>release.bytes)throw Error("Unexpected release size")
-        hash.update(chunk)
-        yield chunk
-      }
-    },createWriteStream(file,{mode:0o600,flags:"wx"}),{signal})
-    if(size!==release.bytes || hash.digest("hex")!==release.sha256)throw Error("Invalid Argus release")
-    signal.throwIfAborted()
-    await machine.fs.uploadFile(file,"C:/Users/Public/Argus.exe",120)
-  }finally{
-    await rm(dir,{recursive:true,force:true})
-  }
+export function uploadArgus(machine,signal) {
+  return uploadRelease(machine,signal,release,"C:/Users/Public/Argus.exe")
 }
 
 // Daytona runs commands in session zero. Start the app on the existing

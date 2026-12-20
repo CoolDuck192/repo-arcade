@@ -1,0 +1,14 @@
+{
+  "name": "repo-arcade-kin",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "convex": "1.50.0",
+    "convex-test": "0.0.76",
+    "esbuild": "0.28.2",
+    "zod": "4.6.7"
+  }
+}

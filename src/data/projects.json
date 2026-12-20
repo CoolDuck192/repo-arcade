@@ -76,5 +76,65 @@
     "revision": "94ed202b7b518b77e178481900e6085fc6f6d987",
     "version": "Web4 beta · 94ed202",
     "cover": "/covers/web4.svg"
+  },
+  {
+    "id": "libredesk",
+    "name": "LibreDesk",
+    "summary": "Set up a help desk, manage contacts and organize support tickets.",
+    "category": "Business",
+    "language": "Go",
+    "tip": "Sign in as System with the temporary password shown in the launcher. Try adding a sample contact, creating an inbox and configuring rules. External email delivery is off.",
+    "repository": "abhinavxd/libredesk",
+    "pilot": "https://repo-arcade-play.onrender.com/try/libredesk",
+    "revision": "94f7d1f2f43a192948c7fc49d53fa70aab468b74",
+    "version": "v2.10.0"
+  },
+  {
+    "id": "serverbox",
+    "name": "ServerBox",
+    "summary": "Watch live system metrics in the ServerBox Monitor web panel.",
+    "category": "Monitoring",
+    "language": "Rust",
+    "tip": "Enter the temporary password from the launcher. Explore CPU, memory, storage and process activity on the sandbox. This desktop trial is read-only. SSH, files, terminals and remote administration are disabled.",
+    "repository": "lollipopkit/ServerBox",
+    "pilot": "https://repo-arcade-play.onrender.com/try/serverbox",
+    "revision": "2ee070c562f9a5e849d324dc38dc4672e1417078",
+    "version": "Monitor v0.5.1"
+  },
+  {
+    "id": "dozzle",
+    "name": "Dozzle",
+    "summary": "Follow, search and filter live logs from three sample services.",
+    "category": "Monitoring",
+    "language": "Go",
+    "tip": "Choose arcade-api and filter for error. Switch to image-worker or edge-cache to compare streams. Dozzle reads sample processes through a local adapter. Docker hosts, shell access and container actions are disabled.",
+    "repository": "amir20/dozzle",
+    "pilot": "https://repo-arcade-play.onrender.com/try/dozzle",
+    "revision": "66caf7a814044e206392353e877860ff4474f976",
+    "version": "v11.6.4"
+  },
+  {
+    "id": "kin",
+    "name": "Kin",
+    "summary": "Explore a circle of friends, RSVP to events and plan a follow-up.",
+    "category": "Productivity",
+    "language": "TypeScript",
+    "tip": "Try the desktop interface for Kin’s feed, people, graph, cities, RSVPs and reminders. It uses Kin’s sample contacts and runs the project’s Convex functions in memory. Phone sync, AI, purchases and outbound notifications are off.",
+    "repository": "mantrakp04/kin",
+    "pilot": "https://repo-arcade-play.onrender.com/try/kin",
+    "revision": "0d3970fe360132700c7259348124d61093a877bd",
+    "version": "Desktop trial · 0d3970f"
+  },
+  {
+    "id": "live2d-forge",
+    "name": "Live2D Forge",
+    "summary": "Direct Celeste on a WebGPU stage with live lighting and lip-sync.",
+    "category": "3D & AI",
+    "language": "JavaScript",
+    "tip": "Use a WebGPU-capable desktop browser. Drag the light, choose a scene and play the English or Chinese voice sample. The web stage includes Celeste. Desktop model generation, camera tracking and live AI chat are unavailable.",
+    "repository": "pengx17/live2d-forge",
+    "pilot": "https://repo-arcade-play.onrender.com/try/live2d-forge",
+    "revision": "883716b7521181cef51e134b46c9504890f5d580",
+    "version": "Web stage · 883716b"
   }
 ]

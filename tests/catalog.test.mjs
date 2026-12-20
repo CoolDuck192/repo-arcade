@@ -6,7 +6,7 @@ import {readFileSync} from "node:fs"
 const data = JSON.parse(readFileSync("src/data/projects.json", "utf8"))
 test("Only reviewed, pinned builds, including prelaunch entries",()=>{
   const catalog=validateCatalog(data)
-  for(const id of ["gnm","voicestudio","immich","twenty","argus","proof-of-humanity"]){
+  for(const id of ["gnm","voicestudio","immich","twenty","argus","proof-of-humanity","libredesk","serverbox","dozzle","kin","live2d-forge"]){
     assert.ok(catalog.some(p=>p.id===id), "Missing build " + id)
   }
   assert.throws(()=>validateCatalog([data[0],data[0]]))

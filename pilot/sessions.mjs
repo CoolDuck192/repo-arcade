@@ -4,6 +4,7 @@ import { idleMinutes, ttlMinutes, trialConfig, projects } from "./config.mjs"
 import {imageRequest,isolation,launchImage,probeImage} from "./images.mjs"
 import {startArgus} from "./argus.mjs"
 import {uploadWeb4} from "./web4.mjs"
+import {prepareExtra,containerRequest} from "./extras.mjs"
 
 const minute = 60_000
 const coldLimit = 440_000
@@ -70,7 +71,7 @@ export class Sessions {
       delete opts.networkBlockAll
       opts.domainAllowList=def.domainAllowList
     }
-    const request=def.dynamic?imageRequest(def):{snapshot:def.snapshot}
+    const request=def.dynamic?imageRequest(def):def.dockerfile?containerRequest(def):{snapshot:def.snapshot}
     const machine = s.machine = await this.client.create({...opts,...request}, {timeout:360})
     if(s.ending) return
     isolation(machine,def.domainAllowList)
@@ -86,7 +87,7 @@ export class Sessions {
   }
 
   async bootWeb(s,machine,def,opts) {
-    const {port,command,check}=def
+    const {port}=def
     s.preview = await machine.getSignedPreviewUrl(port, Math.max(1, Math.floor((s.deadline - this.clock())/1000)))
     const address=new URL(s.preview.url)
     if(address.protocol!=="https:") throw Error("Unexpected preview transport")
@@ -95,10 +96,12 @@ export class Sessions {
       await launchImage(this.client,s,def,opts)
       if(s.ending)return
       if(!await probeImage(s,def,["baserow","moodle"].includes(s.project)?290:135))throw Error("Application unavailable")
-    }else await this.bootOriginal(s,machine,address,{command,port,check})
+    }else await this.bootOriginal(s,machine,address,def)
   }
 
-  async bootOriginal(s,machine,address,{command,port,check}){
+  async bootOriginal(s,machine,address,{command,port,check,extra,dockerfile}){
+    const env=extra?await prepareExtra(s):environment(s,address)
+    if(s.ending)return
     if(s.project==="proof-of-humanity"){
       await uploadWeb4(machine)
       if(s.ending)return
@@ -108,10 +111,14 @@ export class Sessions {
       const frame=await readFile(new URL("../deploy/daytona/immich/frame.cjs",import.meta.url))
       await machine.fs.uploadFile(frame,"/tmp/frame.cjs")
     }
-    const start = await machine.process.executeCommand(run,undefined,environment(s,address),10)
+    const start = await machine.process.executeCommand(run,undefined,env,10)
     if(start.exitCode !== 0) throw Error("Failed start")
     if(s.ending) return
-    const ready="for count in $(seq 1 10); do curl -fsS --max-time 3 -o /dev/null http://127.0.0.1:"+port+check+" && exit 0; sleep 1; done; exit 1"
+    const probeUrl="http://127.0.0.1:"+port+check
+    const ping=dockerfile
+      ? "node -e \"fetch(\\\""+probeUrl+"\\\",{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1))\""
+      : "curl -fsS --max-time 3 -o /dev/null "+probeUrl
+    const ready="for count in $(seq 1 10); do "+ping+" && exit 0; sleep 1; done; exit 1"
     for(let attempt=1; ;attempt++){
       const probe = await machine.process.executeCommand(ready,undefined,{},45)
       if(s.ending) return

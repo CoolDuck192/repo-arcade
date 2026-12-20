@@ -10,7 +10,7 @@ const enabled=[]
 if(configured){
   const probe = new Daytona({requestTimeoutMs:15000})
   const required=Object.entries(projects).map(([id,def])=>[id,
-    def.dynamic?[def.namedImage,...companions(def.profile).map(c=>c.snapshot)].filter(Boolean):[def.snapshot]])
+    def.dynamic?[def.namedImage,...companions(def.profile).map(c=>c.snapshot)].filter(Boolean):[def.snapshot].filter(Boolean)])
   const snapshots=new Set()
   await Promise.all([...new Set(required.flatMap(([,names])=>names))].map(async name=>{
     try{
