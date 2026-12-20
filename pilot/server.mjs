@@ -23,6 +23,7 @@ if(configured){
   if(enabled.length) client=new Daytona({requestTimeoutMs:370_000})
 }
 const {app,sessions} = createApp(client,{origin,invite:process.env.ARCADE_INVITE,enabled,
+  temporaryInvite:process.env.ARCADE_TEMP_INVITE,
   elevenKey:process.env.ELEVENLABS_API_KEY?.trim(),
   budget:Number(process.env.ARCADE_TRIAL_LIMIT || 20)})
 const timer = setInterval(()=>sessions.tick(),10_000)

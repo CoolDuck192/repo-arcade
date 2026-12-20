@@ -1,5 +1,5 @@
 import express from "express"
-import { timingSafeEqual } from "node:crypto"
+import { createHash, timingSafeEqual } from "node:crypto"
 import { fileURLToPath } from "node:url"
 import { Sessions } from "./sessions.mjs"
 import { projects } from "./config.mjs"
@@ -14,7 +14,14 @@ function equal(a,b) {
     timingSafeEqual(Buffer.from(a),Buffer.from(b))
 }
 
-export function createApp(client, {origin, invite, budget=3, local=false,
+function temporaryInviteMatches(code,record,now) {
+  if(typeof code!=="string" || code.length<24 || typeof record!=="string")return false
+  const match=/^([0-9]{13}):([a-f0-9]{64})$/.exec(record)
+  return Boolean(match && now<Number(match[1]) &&
+    equal(createHash("sha256").update(code).digest("hex"),match[2]))
+}
+
+export function createApp(client, {origin, invite, temporaryInvite, budget=3, local=false,
   enabled=Object.keys(projects),elevenKey=""}) {
   if(new URL(origin).origin !== origin) throw Error("Set the exact pilot origin")
   if(!local && (!origin.startsWith("https://") || (client && (!invite || invite.length<24))))
@@ -48,7 +55,8 @@ export function createApp(client, {origin, invite, budget=3, local=false,
     attempts=attempts.filter(t=>now-t<60_000)
     if(attempts.length>=20) return res.sendStatus(429)
     attempts.push(now)
-    if(invite && !equal(req.body.invite,invite)) return res.sendStatus(403)
+    if(invite && !equal(req.body.invite,invite) &&
+        !temporaryInviteMatches(req.body.invite,temporaryInvite,now)) return res.sendStatus(403)
     const project=req.body.project ?? "gnm"
     if(!available(project)) return res.sendStatus(503)
     const result=sessions.start(req.body.id,project)
