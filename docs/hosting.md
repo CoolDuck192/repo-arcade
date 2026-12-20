@@ -1,6 +1,8 @@
 # Hosting decision
 
-All prices are estimates in USD at the published rates checked on December 20, 2026. No Render or Daytona deployment has been approved following this estimate. No cloud resources were created. The [calculator](costs.html) works as a standalone local HTML file. Download it to model different visitor counts, billed minutes and credits. The production catalog build excludes the calculator.
+All prices are estimates in USD at the published rates checked on December 20, 2026. The [calculator](costs.html) works as a standalone local HTML file. Download it to model different visitor counts, billed minutes and credits. The production catalog build excludes the calculator.
+
+**Current pilot** — A Render static site and a Free Node service host the [catalog and GNM launcher](gnm-pilot.md). A reusable Daytona snapshot provides the GNM environment. A 4 vCPU, 8 GiB, 10 GiB disk session costs about $0.083 for 15 billed minutes, plus any snapshot, networking or overage costs. The Free launcher may sleep after 15 minutes without traffic. The $7 paid launcher in the comparison below is an optional upgrade. None of the persistent installations below have been provisioned.
 
 ## Option A — persistent installations on Render
 
@@ -21,7 +23,7 @@ These deployments are suitable for trusted evaluators. Each installation has a s
 
 ## Option B — Render catalog and launch API with a disposable Daytona VM
 
-This is a design and estimate. The session management API, VM snapshots and live Daytona integration have not been deployed or tested. The Compose profiles in the repository provide the application workloads. Run only the requested profile in each VM.
+This is the design and estimate for expanding the pilot to all four applications. The current Daytona organization had no available Linux VM runners in the US region and no access to the EU region. The GNM pilot uses an ephemeral Linux container and native Python dependencies. A full VM is a different isolation boundary. Recheck region support before testing Docker workloads. The Compose profiles in the repository provide the application workloads. Run only the requested profile in each VM.
 
 1. Create a clean Linux VM snapshot for each project with the approved image versions, Compose, and any permitted cached weights. Build images in advance. Daytona Linux VM snapshots must start from an existing image or sandbox. Test Docker support inside the target VM. See [Daytona snapshots](https://www.daytona.io/docs/en/snapshots/).
 2. Remove credentials, development files, existing customer data and previous session state before saving any snapshot. Avoid redistributing weights without applicable rights. Initialize fresh secrets per session. Use synthetic records and a non-admin test account. A copied database also copies passwords, keys and sessions.

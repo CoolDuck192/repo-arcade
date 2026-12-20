@@ -4,7 +4,9 @@ A terminal-inspired catalog of GitHub projects that visitors can try in a hosted
 
 ![The Repo Arcade catalog](docs/arcade.png)
 
-**Current status** — The catalog and four application stacks have been tested locally. The catalog shows details until an approved deployment has a launch address. The [hosting comparison](docs/hosting.md) covers the Render Blueprints and the proposed on-demand Daytona design. Download [the interactive calculator](docs/costs.html) and open it in a browser to model your own traffic and credits. No cloud deployment runs during development or tests.
+**Current status** — The [catalog](https://repo-arcade.onrender.com/) and the [invite-only GNM launcher](https://repo-arcade-play.onrender.com/try/gnm) are hosted on Render. GNM Details checks availability before offering Run. The launcher requires a dedicated key and invite before it accepts requests. The four application stacks have been tested locally. The [hosting comparison](docs/hosting.md) separates the current GNM pilot from the four-project cost estimates. Download [the interactive calculator](docs/costs.html) to model your own traffic and credits.
+
+Open Details to visit the main GitHub repository. Source opens the exact version for this build. The theme menu also offers Pause scene. The animation respects reduced motion preferences.
 
 ## Run the catalog
 
@@ -53,6 +55,8 @@ npm test
 npm run check
 npm run build
 npm run test:e2e
+npm ci --prefix pilot
+npm test --prefix pilot
 npm run check:render
 ```
 
@@ -77,4 +81,4 @@ docker compose --env-file .env.local --profile "*" stop
 
 The [root Blueprint](render.yaml) builds only the static site. Each `deploy/<profile>/render.yaml` separately describes a persistent preview. Creating a paid Blueprint starts billable services even with automatic deployments disabled. Review the [costs and launch plan](docs/hosting.md) before provisioning. Finish operator setup and review license terms before sharing a preview.
 
-The proposed Daytona launcher would provision a disposable machine per visitor. The current project provides the application profiles and cost model. The launch API, snapshots, session cleanup and isolation still require implementation and a live pilot.
+The [Daytona pilot runbook](docs/gnm-pilot.md) explains the two Render services, required credentials, private session limits, activation and cleanup. Run `npm run test:render` to check the deployed catalog in Chrome. Those tests never start a sandbox.
