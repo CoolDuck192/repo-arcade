@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>GNM Head · Repo Arcade</title>
+  <link rel="stylesheet" href="/pilot/style.css">
+  <script src="/pilot/trial.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/favicon.svg" width="29" height="29" alt=""><span>Repo<b>Arcade</b></span></a>
+    <div class="tools"><output id="timer" aria-live="off"></output><button id="end" hidden>End session</button></div>
+  </header>
+  <main>
+    <section id="launch">
+      <img src="/covers/gnm.svg" alt="">
+      <div>
+        <small>&gt; GOOGLE / GNM • PILOT</small>
+        <h1>GNM Head</h1>
+        <p>Explore a 3D head in a private Daytona session. Try changing its expression, then drag the model to see it from another angle.</p>
+        <p>Use sample data only. Your session is deleted when you end it, after three minutes away, or after 30 minutes.</p>
+        <form id="entry">
+          <label id="invite-field" hidden>Invite code<input id="invite" autocomplete="off" type="password" maxlength="256"></label>
+          <button id="start" disabled>Start session →</button>
+        </form>
+        <p id="status" role="status"></p>
+        <a class="source" href="https://github.com/google/GNM" target="_blank" rel="noopener noreferrer">github.com/google/GNM ↗</a>
+      </div>
+    </section>
+    <iframe title="GNM Head viewer" id="viewer" hidden></iframe>
+  </main>
+</body>
+</html>

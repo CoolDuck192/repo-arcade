@@ -8,7 +8,11 @@ import Computer from "../components/Computer.astro"
 import Sky from "../components/Sky.astro"
 import entries from "../data/projects.json"
 import { validateCatalog } from "../lib/catalog"
-const catalog = validateCatalog(entries)
+const catalog = validateCatalog(entries).map(project =>
+  process.env.ARCADE_GNM_PILOT === "enabled" && project.id === "gnm"
+    ? { ...project, launch: "/try/gnm" }
+    : project
+)
 ---
 <!doctype html>
 <html lang="en">

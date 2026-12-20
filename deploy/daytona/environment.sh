@@ -1,0 +1,4 @@
+export GNM_CACHE_DIR=/home/daytona/arcade/models
+export GNM_PREDICTION_CACHE_DIR=/home/daytona/arcade/models/prediction
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1
+export HF_HUB_DISABLE_TELEMETRY=1
