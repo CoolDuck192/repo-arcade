@@ -1,0 +1,35 @@
+---
+import "@fontsource-variable/jetbrains-mono"
+import "@fontsource-variable/space-grotesk"
+import "../styles/arcade.css"
+import Arcade from "../components/Arcade"
+import Wordmark from "../components/Wordmark.astro"
+import Computer from "../components/Computer.astro"
+import entries from "../data/projects.json"
+import { validateCatalog } from "../lib/catalog"
+const catalog = validateCatalog(entries)
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Repo Arcade — Play with open source</title>
+    <meta name="description" content="Try real builds of open-source GitHub projects right in your browser. Find a project, launch it, then explore its source." />
+    <meta name="theme-color" content="#0c0c14" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/valley.svg" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("repo-arcade-theme")
+        if (["Phosphor","Amber","Ice"].includes(theme)) document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+  </head>
+  <body style="--landscape: url(/valley.svg)">
+    <Arcade projects={catalog} client:load>
+      <Computer slot="computer" />
+      <Wordmark />
+    </Arcade>
+  </body>
+</html>

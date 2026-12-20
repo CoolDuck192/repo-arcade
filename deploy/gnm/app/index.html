@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNM Head · Repo Arcade</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#0c0c14;color:#f5f4ff;font:15px/1.55 monospace;color-scheme:dark}
+    main{max-width:1110px;margin:40px auto;padding:0 22px}h1{font-size:30px;margin:8px 0 24px}
+    a,small,#status{color:#69f6ad}section{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:26px}
+    aside,#scene{background:#161624;border:1px solid #35354a;border-radius:12px;overflow:hidden}
+    #scene{min-height:430px;position:relative;background:radial-gradient(#343257,#10101e);touch-action:none}
+    canvas{width:100%;height:100%;position:absolute;cursor:grab}
+    aside{padding:22px}select,input,button{font:inherit;accent-color:#69f6ad}select,button{background:#242439;color:#fff;border:1px solid #494860;border-radius:6px;padding:10px}
+    input[type=range],select,button,input[type=file]{width:100%;margin:6px 0 15px}button{background:#69f6ad;color:#10101b;cursor:pointer;font-weight:bold}
+    button:disabled{opacity:.5;cursor:wait}p{font-size:13px;color:#bbbcd4}hr{border:0;border-top:1px solid #35354a;margin:18px 0}
+    @media(max-width:740px){section{grid-template-columns:1fr}#scene{min-height:330px}main{margin:20px auto}}
+  </style>
+</head>
+<body>
+<main>
+  <small>&gt; REPO ARCADE / GOOGLE</small><h1>GNM Head v4</h1>
+  <section>
+    <div id="scene" aria-label="Rotatable generated head mesh"></div>
+    <aside>
+      <label>Expression<select id="emotion"></select></label>
+      <label>Intensity<input id="intensity" type="range" min="0" max="100" value="85"></label>
+      <button id="generate">Generate mesh</button>
+      <label><input id="wire" type="checkbox"> Wireframe</label>
+      <p>Drag to rotate. Scroll to zoom.</p>
+      <hr>
+      <label>Predict from a portrait<input type="file" accept="image/jpeg,image/png" id="photo"></label>
+      <button id="predict">Reconstruct face</button>
+      <p>Upload only a permitted portrait. The server processes it for this request. The first prediction downloads model weights and can take several minutes.</p>
+    </aside>
+  </section>
+  <p id="status" role="status">Loading model…</p>
+  <p>Runs <a href="https://github.com/google/GNM">Google GNM</a> under Apache 2.0. Viewer built with <a href="/static/THREE-LICENSE">Three.js</a>.</p>
+</main>
+<script type="module" src="/static/viewer.js"></script>
+</body></html>

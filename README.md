@@ -1,0 +1,80 @@
+# Repo Arcade
+
+A terminal-inspired catalog of GitHub projects that visitors can try in a hosted installation. It uses Astro, React, TypeScript and Tailwind. Search, keyboard commands, bookmarks, grid and list views, and three color themes work in the browser.
+
+![The Repo Arcade catalog](docs/arcade.png)
+
+**Current status** — The catalog and four application stacks have been tested locally. The catalog shows details until an approved deployment has a launch address. The [hosting comparison](docs/hosting.md) covers the Render Blueprints and the proposed on-demand Daytona design. Download [the interactive calculator](docs/costs.html) and open it in a browser to model your own traffic and credits. No cloud deployment runs during development or tests.
+
+## Run the catalog
+
+Use the Node version in `.node-version` and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+The dev server listens on all interfaces. Use a trusted network. Press `/` to search, `?` for help, or type `run immich` to see that build. Themes and bookmarks are stored on the current device.
+
+For a production preview, run `npm run build` and then `npm run preview` on port 4317. Optionally run `npm run preview:estimate` between those commands to copy the private comparison into the local build at `/estimate.html`. A normal build omits it.
+
+## Run the applications
+
+The [Compose project](compose.yaml) uses Linux amd64 images. Allow space for Docker layers, data and model downloads. Run one profile at a time on smaller hosts. The first start may require downloads and database migrations.
+
+| Profile | Local URL | What is included | Local verification |
+| --- | --- | --- | --- |
+| `gnm` | http://localhost:14324 | [Google GNM](https://github.com/google/GNM) built from pinned Python source, a FastAPI adapter and a Three.js viewer | Generated a mesh, changed its expression and reconstructed a face from an upstream sample |
+| `voice` | http://localhost:14323 | [VoiceStudio](https://github.com/debpalash/VoiceStudio) v0.6.1 CPU web application | Connected to the backend and reached model setup. No model terms accepted or speech generated |
+| `immich` | http://localhost:14321 | [Immich](https://github.com/immich-app/immich) v4.0.0, machine learning, VectorChord Postgres and Redis | Services healthy, welcome page loaded |
+| `twenty` | http://localhost:14322 | [Twenty](https://github.com/twentyhq/twenty) v2.74.0 server, worker, Postgres and Redis | Migrations completed, worker running and sign-in page loaded |
+
+VoiceStudio, Immich and Twenty use official release images pinned by digest. Each Dockerfile builds the local access gateway and packages the corresponding application. Upstream code, data and models retain their respective licenses.
+
+```sh
+# Run once per checkout. Keep this file private and retain it with the local volumes.
+npm run local:env
+docker compose --env-file .env.local --profile gnm up -d --build
+docker compose --env-file .env.local --profile gnm ps
+docker compose --env-file .env.local --profile gnm stop
+```
+
+Substitute any profile from the table. Use the exact localhost URLs above. A browser with secure cookie support on localhost is required. Enter the local `ARCADE_ACCESS` value from `.env.local` at the invite screen. VoiceStudio also requests the local `OMNIVOICE_API_KEY` as its backend credential. Keep credentials out of the catalog, URLs and screenshots.
+
+The gateway checks readiness at `/_arcade/health` and invalidates its one-hour invitation session at `/_arcade/logout`. Native app authentication remains separate. Local cookies are scoped to a hostname across ports, so use a separate browser context for each simultaneous app. Stopping the containers preserves named volumes. These shared installations are for trusted testers with disposable sample data. The first operator must finish account setup privately before inviting other people.
+
+![Interactive GNM head generated locally](docs/gnm.png)
+
+## Verify changes
+
+```sh
+npm test
+npm run check
+npm run build
+npm run test:e2e
+npm run check:render
+```
+
+Browser tests use locally installed Chrome. The Blueprint check downloads the public Render schema and estimates compute and disk costs at the rates in the script. It cannot verify account quotas or deployment behavior.
+
+To run the application smoke tests as well, start all profiles on a host with sufficient resources, wait for each health endpoint to return HTTP 200, then run the tests and stop the services.
+
+```sh
+docker compose --env-file .env.local --profile "*" up -d --build
+npm run smoke
+docker compose --env-file .env.local --profile "*" stop
+```
+
+## Add or update a project
+
+1. Review the upstream source and license, pin a full commit, and build a local profile. Check data isolation and resource use with sample data.
+2. Add a record to [projects.json](src/data/projects.json) and optional local artwork under `public/covers/`. The catalog validates IDs, revisions and URLs at build time. Filters and counts come from this file.
+3. Test startup, native login and a representative action. Record operating costs, initialization steps and any required model permissions. Keep the optional `launch` field absent while the build is pending.
+4. After deployment and access checks, set `launch` to the HTTPS address of your own approved installation or session entry page. Never embed a signed visitor URL in a static file. Rebuild the catalog to enable Run.
+
+## Hosting
+
+The [root Blueprint](render.yaml) builds only the static site. Each `deploy/<profile>/render.yaml` separately describes a persistent preview. Creating a paid Blueprint starts billable services even with automatic deployments disabled. Review the [costs and launch plan](docs/hosting.md) before provisioning. Finish operator setup and review license terms before sharing a preview.
+
+The proposed Daytona launcher would provision a disposable machine per visitor. The current project provides the application profiles and cost model. The launch API, snapshots, session cleanup and isolation still require implementation and a live pilot.

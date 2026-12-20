@@ -1,0 +1,50 @@
+[
+  {
+    "id": "gnm",
+    "name": "GNM Head",
+    "summary": "Generate 3D faces and explore expressions in a rotatable mesh.",
+    "category": "3D & AI",
+    "language": "Python",
+    "tip": "Pick an expression or reconstruct a face from a permitted portrait. A custom viewer runs the GNM v4 Python models.",
+    "repository": "google/GNM",
+    "revision": "90ba15b0d4ab97c32414a363463f66e8e9215b18",
+    "version": "v4 · 90ba15b",
+    "cover": "/covers/gnm.svg"
+  },
+  {
+    "id": "voicestudio",
+    "name": "VoiceStudio",
+    "summary": "Design voices, transcribe audio and dub video with local models.",
+    "category": "Audio",
+    "language": "Python",
+    "tip": "The CPU edition includes the full web studio. Models are installed separately and may require accepting additional terms. Use only authorized audio.",
+    "repository": "debpalash/VoiceStudio",
+    "revision": "941939f6a75fe71b21fe3d62d9de0f4795b8bc4a",
+    "version": "v0.6.1",
+    "cover": "/covers/voice.svg"
+  },
+  {
+    "id": "immich",
+    "name": "Immich",
+    "summary": "Organize photos, browse a timeline and find images with smart search.",
+    "category": "Photography",
+    "language": "TypeScript",
+    "tip": "Explore a self-hosted photo library with its own search engine. Use disposable sample images only.",
+    "repository": "immich-app/immich",
+    "revision": "5442733f593aea9b5e826e476fc23ec2e21408da",
+    "version": "v4.0.0",
+    "cover": "/covers/immich.svg"
+  },
+  {
+    "id": "twenty",
+    "name": "Twenty",
+    "summary": "Manage contacts and move deals through a visual sales pipeline.",
+    "category": "Productivity",
+    "language": "TypeScript",
+    "tip": "Try the CRM with fictional companies, contacts and deals. Keep personal email and calendar accounts disconnected.",
+    "repository": "twentyhq/twenty",
+    "revision": "2dd25c552250cb10018005e0199ed7568fd0d41c",
+    "version": "v2.74.0",
+    "cover": "/covers/twenty.svg"
+  }
+]

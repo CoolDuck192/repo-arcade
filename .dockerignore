@@ -1,0 +1,12 @@
+**
+!deploy/
+!deploy/gateway/
+!deploy/gateway/**
+!deploy/gnm/
+!deploy/gnm/**
+!deploy/immich/
+!deploy/immich/**
+!deploy/twenty/
+!deploy/twenty/**
+!deploy/voice/
+!deploy/voice/**

@@ -1,0 +1,45 @@
+---
+const glyphs: Record<string, string[]> = {
+  R: ["1111110","1100011","1100011","1111110","1111000","1101100","1100110","1100011"],
+  E: ["1111111","1100000","1100000","1111110","1100000","1100000","1100000","1111111"],
+  P: ["1111110","1100011","1100011","1100011","1111110","1100000","1100000","1100000"],
+  O: ["0111110","1100011","1100011","1100011","1100011","1100011","1100011","0111110"],
+  A: ["0011100","0110110","1100011","1100011","1111111","1100011","1100011","1100011"],
+  C: ["0111110","1100011","1100000","1100000","1100000","1100000","1100011","0111110"],
+  D: ["1111100","1100110","1100011","1100011","1100011","1100011","1100110","1111100"]
+}
+function word(text: string, offset: number) {
+  let d = ""
+  for (const [i, char] of [...text].entries()) {
+    glyphs[char].forEach((line, y) => {
+      for (const run of line.matchAll(/1+/g)) {
+        d += "M" + (offset + i * 32 + run.index! * 4) + " " + y * 4 + "h" + run[0].length * 4 + "v4H" + (offset + i * 32 + run.index! * 4) + "Z"
+      }
+    })
+  }
+  return d
+}
+---
+<h1>
+  <span class="sr-only">Repo Arcade</span>
+  <svg viewBox="0 0 330 37" aria-hidden="true" width="660" height="74" fill="currentColor">
+    <defs>
+      <pattern id="scan" width="2" height="2" patternUnits="userSpaceOnUse">
+        <path d="M0 1.65H2" stroke="#080819" stroke-opacity=".25" stroke-width=".35" />
+      </pattern>
+      <path id="repo" d={word("REPO",0)} />
+      <path id="arcade" d={word("ARCADE",140)} />
+    </defs>
+    <use href="#repo" y="4" fill="#484960" />
+    <use href="#repo" y="2" fill="#85879f" />
+    <use href="#repo" fill="#f9f7f5" />
+    <use href="#arcade" y="4" fill="var(--deep)" />
+    <use href="#arcade" y="2" fill="var(--shade)" />
+    <use href="#arcade" fill="var(--accent)" />
+    <use href="#repo" fill="url(#scan)" />
+    <use href="#arcade" fill="url(#scan)" />
+  </svg>
+</h1>
+<style>
+  svg { width: min(100%, 630px); height: auto; filter: drop-shadow(0 3px #090817) }
+</style>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Repo Arcade • Hosting estimate</title>
+  <style>
+    *{box-sizing:border-box}body{background:#0c0c14;color:#f4f1fc;margin:auto;max-width:1040px;padding:clamp(18px,4vw,44px);font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+    h1{font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-1.6px;margin:.5em 0}h2{font-size:17px;margin-top:32px}
+    a,small,output,#status{color:#69f6ad}small,output,b{font-family:monospace}p,.fine{color:#b8b5cd}p{max-width:85ch}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}
+    .card{background:#161621;border:1px solid #34334b;border-radius:10px;padding:20px}
+    .card:last-child output,.card:last-child small{color:#cfadff}output{display:block;font-size:clamp(25px,3.4vw,36px);font-weight:bold;letter-spacing:-1.5px}
+    .fine{font-size:13px}input{background:#10101b;border:1px solid #484863;border-radius:5px;width:92px;color:#fff;padding:9px;font:15px monospace}
+    .controls{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0}label{font-size:14px;display:flex;gap:10px;align-items:center}
+    table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{border-bottom:1px solid #323245;text-align:right;padding:10px}th{font-size:12px;color:#bcbbd2}th:first-child,td:first-child{text-align:left;padding-left:0}
+    #status{padding:14px 0}button{cursor:pointer;border:1px solid #4a4a64;border-radius:5px;padding:8px 14px;color:white;background:#202035}button:hover{background:#303047}
+    @media(max-width:590px){.cols{grid-template-columns:1fr}td,th{padding:8px 5px}}
+  </style>
+</head>
+<body>
+  <small>&gt; REPO ARCADE / CAPACITY PLANNING</small>
+  <h1>Always on or per session?</h1>
+  <p>Estimate monthly hosting in USD, before taxes. Change the number of visits for each application and the minutes each VM runs. No cloud resources are provisioned.</p>
+  <div class="cols" aria-live="polite">
+    <div class="card"><small>RENDER · ALWAYS ON</small><output id="fixed"></output><span class="fine" id="fixednote"></span></div>
+    <div class="card"><small>RENDER + DAYTONA · ON DEMAND</small><output id="variable"></output><span class="fine" id="varnote"></span></div>
+  </div>
+  <form id="budget" onsubmit="return false">
+    <div class="controls">
+      <label>Billed minutes per session <input type="number" id="minutes" min="1" max="240" value="15"></label>
+      <label>Available Render credits this month ($) <input type="number" id="credits" min="0" max="100000" value="0"></label>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Application</th><th>Render / mo</th><th>VM¹</th><th>Visits / mo</th><th>Per visit</th><th>Daytona / mo</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="status" role="status"></p>
+    <button type="reset">Reset assumptions</button>
+  </form>
+  <h2>How the estimate works</h2>
+  <p class="fine">¹ VM sizes show vCPUs / RAM GiB / disk GiB. These starting sizes allow room for Docker and local database processes. They need a real Daytona test. The billed minutes include startup and idle time before deletion. A monthly visit count of zero keeps that app included in the always-on comparison.</p>
+  <p class="fine">The catalog uses static hosting. The on-demand estimate adds one small $7 Render web service for the launcher. Credits apply to eligible Render charges only, up to the Render subtotal. Daytona prices per hour are $0.0504 per CPU, $0.0162 per GiB RAM, and $0.000108 per GiB disk above 5 GiB. Assumes immediate deletion after each billed interval and CPU-only sessions. Excludes snapshot storage, monthly workspace plan, data transfer, build overages, failed launches, paid models, and any separate database for the launcher.</p>
+  <p class="fine">Public rates from <a href="https://render.com/pricing">Render</a> and <a href="https://www.daytona.io/pricing">Daytona</a>. See also <a href="https://www.daytona.io/docs/en/billing/">Daytona billing states</a>.</p>
+  <script>
+    const apps = [
+      ["GNM",136.25,4,12,40],["VoiceStudio",230,6,20,60],
+      ["Immich",91.25,4,12,40],["Twenty",116.75,4,8,20]
+    ]
+    const el=id=>document.getElementById(id)
+    const money=n=>(Math.round(n*100+1e-7)/100).toLocaleString("en-US",{style:"currency",currency:"USD"})
+    const val=id=>Math.max(+el(id).min,Math.min(+el(id).max,+el(id).value||0))
+    apps.forEach(([name,f,c,m,d],i)=>{
+      el("rows").insertAdjacentHTML("beforeend",`<tr><td>${name}</td><td>${money(f)}</td><td>${c} / ${m} / ${d}</td><td><input aria-label="${name} monthly visits" type="number" id="visits${i}" min="0" max="10000000" value="250"></td><td id="rate${i}"></td><td id="cost${i}"></td></tr>`)
+    })
+    function refresh(){
+      let fixed=0, variable=0, visits=0
+      apps.forEach(([name,f,c,m,d],i)=>{
+        const rate=(c*50400+m*16200+(d-5)*108)*val("minutes")/60000000
+        const count=val("visits"+i)
+        fixed+=f; variable+=rate*count; visits+=count
+        el("rate"+i).textContent="$"+rate.toFixed(4)
+        el("cost"+i).textContent=money(rate*count)
+      })
+      const after=Math.max(0,fixed-val("credits")), plus=Math.round(variable*100+1e-7)/100+Math.max(0,7-val("credits"))
+      el("fixed").textContent=money(after)
+      el("variable").textContent=money(plus)
+      el("fixednote").textContent=money(fixed)+" before credits"
+      el("varnote").textContent=money(variable)+" for "+visits.toLocaleString()+" sessions, plus launcher after credits"
+      el("status").textContent=after===plus?"Estimated charges are equal.":(after>plus?"On demand":"Always on")+" costs "+money(Math.abs(after-plus))+" less at this usage."
+    }
+    el("budget").oninput=refresh
+    el("budget").onreset=()=>setTimeout(refresh,0)
+    refresh()
+  </script>
+</body>
+</html>

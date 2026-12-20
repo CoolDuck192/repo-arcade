@@ -1,0 +1,18 @@
+# Only the catalog. The application Blueprints are independently opt-in.
+services:
+  - type: web
+    runtime: static
+    name: repo-arcade
+    autoDeployTrigger: off
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: X-Frame-Options
+        value: DENY

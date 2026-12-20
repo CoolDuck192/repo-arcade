@@ -1,0 +1,136 @@
+name: repo-arcade-preview
+services:
+  immich:
+    profiles: [immich]
+    build:
+      context: .
+      dockerfile: deploy/immich/Dockerfile
+    image: repo-arcade-immich:local
+    ports: ["127.0.0.1:14321:10000"]
+    mem_limit: 2g
+    cpus: 1
+    environment:
+      ARCADE_ACCESS: ${ARCADE_ACCESS:?Generate the disposable local environment first}
+      DB_HOSTNAME: immich-db
+      DB_DATABASE_NAME: immich
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${IMMICH_DB_PASSWORD}
+      DB_VECTOR_EXTENSION: vectorchord
+      ARCADE_KV: redis://immich-queue:6379
+      ARCADE_ML_HOST: immich-ml
+      IMMICH_HOST: 127.0.0.1
+      IMMICH_PORT: 2283
+    depends_on:
+      immich-db: {condition: service_healthy}
+      immich-queue: {condition: service_started}
+      immich-ml: {condition: service_started}
+    volumes: ["library:/data"]
+  immich-ml:
+    profiles: [immich]
+    image: ghcr.io/immich-app/immich-machine-learning@sha256:cd14551881ad418c38bf097c0c1d8e41cdc6b08b0a4d474388f18e252b773064
+    mem_limit: 2g
+    cpus: 1
+    volumes: ["ml:/cache"]
+  immich-db:
+    profiles: [immich]
+    image: ghcr.io/immich-app/postgres@sha256:144b4be6d13f09516a9044244f1bf12c0719146540a532b946eb469ffa913a1c
+    mem_limit: 2g
+    cpus: 1
+    shm_size: 128mb
+    environment:
+      POSTGRES_DB: immich
+      POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: --data-checksums
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes: ["immich-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","postgres","-d","immich"]
+      interval: 4s
+      timeout: 3s
+      retries: 40
+  immich-queue:
+    profiles: [immich]
+    image: redis:7-alpine
+    mem_limit: 256m
+    command: ["redis-server","--maxmemory-policy","noeviction"]
+  twenty:
+    profiles: [twenty]
+    build:
+      context: .
+      dockerfile: deploy/twenty/Dockerfile
+    image: repo-arcade-twenty:local
+    ports: ["127.0.0.1:14322:10000"]
+    mem_limit: 4g
+    cpus: 2
+    environment:
+      ARCADE_ACCESS: ${ARCADE_ACCESS:?Generate the disposable local environment first}
+      NODE_PORT: 3000
+      REDIS_URL: redis://twenty-queue:6379
+      SERVER_URL: ${SERVER_URL:-http://localhost:14322}
+      PG_DATABASE_URL: postgresql://postgres:${TWENTY_DB_PASSWORD}@twenty-db:5432/twenty
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      STORAGE_TYPE: local
+      TELEMETRY_ENABLED: "false"
+    volumes: ["twenty-data:/app/packages/twenty-server/.local-storage"]
+    depends_on:
+      twenty-db: {condition: service_healthy}
+      twenty-queue: {condition: service_started}
+  twenty-db:
+    profiles: [twenty]
+    image: postgres:16-alpine
+    mem_limit: 1g
+    cpus: 0.5
+    environment:
+      POSTGRES_DB: twenty
+      POSTGRES_PASSWORD: ${TWENTY_DB_PASSWORD}
+    volumes: ["twenty-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","postgres","-d","twenty"]
+      interval: 4s
+      timeout: 3s
+      retries: 40
+  twenty-queue:
+    profiles: [twenty]
+    image: redis:7-alpine
+    mem_limit: 256m
+    command: ["redis-server","--maxmemory-policy","noeviction"]
+  voice:
+    profiles: [voice]
+    build:
+      context: .
+      dockerfile: deploy/voice/Dockerfile
+    image: repo-arcade-voice:local
+    ports: ["127.0.0.1:14323:10000"]
+    mem_limit: 16g
+    cpus: 4
+    environment:
+      ARCADE_ACCESS: ${ARCADE_ACCESS:?Generate the disposable local environment first}
+      OMNIVOICE_API_KEY: ${OMNIVOICE_API_KEY}
+      OMNIVOICE_ALLOWED_ORIGINS: http://localhost:14323
+      ARCADE_LOCAL_HTTP: "1"
+      OMNIVOICE_DATA_DIR: /app/omnivoice_data
+      OMNIVOICE_ANALYTICS_DISABLED: "1"
+      HF_HOME: /app/omnivoice_data/huggingface
+      OMP_NUM_THREADS: 4
+    volumes: ["voice:/app/omnivoice_data"]
+  gnm:
+    profiles: [gnm]
+    build:
+      context: .
+      dockerfile: deploy/gnm/Dockerfile
+    image: repo-arcade-gnm:local
+    ports: ["127.0.0.1:14324:10000"]
+    mem_limit: 8g
+    cpus: 2
+    environment:
+      ARCADE_ACCESS: ${ARCADE_ACCESS:?Generate the disposable local environment first}
+      GNM_CACHE_DIR: /models
+    volumes: ["models:/models"]
+volumes:
+  library:
+  ml:
+  immich-db:
+  twenty-db:
+  twenty-data:
+  voice:
+  models:
