@@ -31,6 +31,7 @@ export default function Arcade({projects, computer, children}: Props) {
   const [list, setList] = useState(false)
   const [message, setMessage] = useState("")
   const [preview, setPreview] = useState<Project>()
+  const [pilotNote, setPilotNote] = useState("")
   const search = useRef<HTMLInputElement>(null)
   const palette = useRef<HTMLDetailsElement>(null)
   const help = useRef<HTMLDialogElement>(null)
@@ -62,9 +63,31 @@ export default function Arcade({projects, computer, children}: Props) {
   }
 
   function showDetails(p: Project) {
+    setPilotNote(p.pilot && !p.launch ? "Checking pilot availability…" : "")
     setPreview(p)
     info.current?.showModal()
   }
+
+  // Only check the launcher on demand. Opening details never creates a trial.
+  useEffect(() => {
+    if(!preview?.pilot || preview.launch) return
+    const controller = new AbortController()
+    const timer = setTimeout(()=>controller.abort(),65000)
+    let current = true
+    fetch(new URL("/trial-config",preview.pilot),{signal:controller.signal,credentials:"omit"})
+      .then(async response=>{
+        if(!response.ok) throw Error("Pilot offline")
+        const data = await response.json()
+        if(!current) return
+        if(data.configured === true) {
+          setPilotNote(data.invite ? "Private pilot · Invite required" : "Pilot available")
+          setPreview({...preview,launch:preview.pilot})
+        } else setPilotNote("Private pilot · Activation pending")
+      })
+      .catch(()=>{if(current) setPilotNote("Pilot temporarily unavailable")})
+      .finally(()=>clearTimeout(timer))
+    return ()=>{current=false; clearTimeout(timer); controller.abort()}
+  },[preview])
 
   function random() {
     if (!projects.length) {
@@ -263,7 +286,7 @@ export default function Arcade({projects, computer, children}: Props) {
         <div className="shortcuts flex flex-wrap gap-4"><span><kbd>R</kbd> Random</span> <span><kbd>?</kbd> Help</span> <span><kbd>Esc</kbd> Close or reset</span></div>
       </div>
     </dialog>
-    <dialog ref={info} aria-labelledby="details-title" onClick={e => {if (e.target === info.current) info.current.close()}}>
+    <dialog ref={info} aria-labelledby="details-title" onClose={()=>setPreview(undefined)} onClick={e => {if (e.target === info.current) info.current.close()}}>
       {preview && <div className="sheet">
         <button className="icon close" aria-label="Close project" onClick={() => info.current?.close()}><X size={20}/></button>
         <div className="meta">{preview.category} / {preview.version}</div>
@@ -277,7 +300,8 @@ export default function Arcade({projects, computer, children}: Props) {
           </a>
           <code>@ {preview.revision.slice(0,7)}</code>
         </div>
-        {!preview.launch && <p className="pending">Built locally · Deployment pending</p>}
+        {pilotNote ? <p className="pending" role="status">{pilotNote}</p> :
+          !preview.launch && <p className="pending">Built locally · Deployment pending</p>}
         <div className="detail-actions flex items-center gap-3">{bookmark(preview)}{actions(preview,true)}</div>
       </div>}
     </dialog>

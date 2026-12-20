@@ -93,3 +93,19 @@ test("wrong origins and bad invites cannot allocate or read a trial",async(t)=>{
   assert.equal((await fetch(url+"/play")).status,403)
   assert.equal(stats.launches.length,0)
 })
+
+test("a Render service awaiting credentials has no launch path",async t=>{
+  const origin="https://arcade.example"
+  const {app}=createApp(null,{origin})
+  const server=app.listen(0,"127.0.0.1")
+  await new Promise(resolve=>server.once("listening",resolve))
+  t.after(()=>server.close())
+  const url="http://127.0.0.1:"+server.address().port
+  const state=await fetch(url+"/trial-config")
+  assert.equal((await state.json()).configured,false)
+  assert.equal(state.headers.get("access-control-allow-origin"),"*")
+  const start=await fetch(url+"/api/start",{method:"POST",headers:{"Content-Type":"application/json",origin},
+    body:JSON.stringify({id:"f".repeat(64)})})
+  assert.equal(start.status,503)
+  assert.equal((await fetch(url+"/play")).status,403)
+})

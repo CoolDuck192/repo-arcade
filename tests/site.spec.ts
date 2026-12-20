@@ -66,6 +66,27 @@ test("sky animates with a saved pause control and respects reduced motion",async
   await expect.poll(()=>scene.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0)
   await expect(page.getByText("Pause scene")).toBeHidden()
 })
+test("details only enable Run when the pilot is configured and never start a session",async({page})=>{
+  let available=false
+  let starts=0
+  await page.route("https://repo-arcade-play.onrender.com/**",route=>{
+    if(route.request().method()!=="GET") starts++
+    return route.fulfill({headers:{"Access-Control-Allow-Origin":"*"},json:{configured:available,invite:true}})
+  })
+  await page.goto("/")
+  await page.waitForSelector("astro-island:not([ssr])")
+  const dialog=page.getByRole("dialog")
+  const open=page.getByRole("button",{name:"About GNM Head"})
+  await open.click()
+  await expect(dialog).toContainText("Activation pending")
+  await expect(dialog.getByRole("link",{name:/Run GNM/})).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  available=true
+  await open.click()
+  await expect(dialog).toContainText("Invite required")
+  await expect(dialog.getByRole("link",{name:/Run GNM/})).toHaveAttribute("href","https://repo-arcade-play.onrender.com/try/gnm")
+  expect(starts).toBe(0)
+})
 test("project details link to each repository and the exact source build",async({page})=>{
   await page.goto("/")
   await page.waitForSelector("astro-island:not([ssr])")

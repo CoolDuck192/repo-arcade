@@ -8,6 +8,7 @@ export type Project = {
   revision: string
   version: string
   launch?: string
+  pilot?: string
   cover?: string
   tip?: string
 }
@@ -25,8 +26,9 @@ export function validateCatalog(entries: Project[]) {
     if (!/^[a-z0-9_-]+\/[a-z0-9_.-]+$/i.test(p.repository) || !/^[a-f0-9]{40}$/.test(p.revision)) {
       throw new Error("Expected a GitHub owner/repo and full commit ID for " + p.id)
     }
-    if (p.launch !== undefined) {
-      const dest = new URL(p.launch)
+    for (const address of [p.launch,p.pilot]) {
+      if(address === undefined) continue
+      const dest = new URL(address)
       if (dest.protocol !== "https:" || dest.username || dest.password || dest.search || dest.hash) {
         throw new Error("Expected an HTTPS deployment without credentials for " + p.id)
       }

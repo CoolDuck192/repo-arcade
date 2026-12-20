@@ -7,6 +7,7 @@
     "language": "Python",
     "tip": "Pick an expression or reconstruct a face from a permitted portrait. A custom viewer runs the GNM v4 Python models.",
     "repository": "google/GNM",
+    "pilot": "https://repo-arcade-play.onrender.com/try/gnm",
     "revision": "90ba15b0d4ab97c32414a363463f66e8e9215b18",
     "version": "v4 · 90ba15b",
     "cover": "/covers/gnm.svg"

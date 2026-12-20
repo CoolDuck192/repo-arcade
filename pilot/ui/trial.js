@@ -1,7 +1,7 @@
 const get=id=>document.getElementById(id)
 const entry=get("entry"), frame=get("viewer"), panel=get("launch"), stop=get("end")
 const statusLine=get("status"), start=get("start"), timer=get("timer")
-let session, nextCheck, deadline, ticking
+let session, nextCheck, deadline, ticking, pending
 
 async function post(method, value){
   const r=await fetch("/api/"+method, {method:"POST",headers:{"Content-Type":"application/json"},
@@ -32,6 +32,8 @@ function draw(){
   if(!remaining) end("Time is up. Your session has ended.")
 }
 async function poll(id, first=false){
+  if(pending===id) return
+  pending=id
   try {
     const data=await post(first?"start":"status",{id,invite:first?get("invite").value:undefined})
     if(session!==id) return
@@ -53,6 +55,8 @@ async function poll(id, first=false){
     if(!document.hidden) nextCheck=setTimeout(()=>poll(id),data.state==="ready"?25000:1800)
   } catch(error) {
     if(session===id) end(error.message)
+  } finally {
+    if(pending===id) pending=null
   }
 }
 

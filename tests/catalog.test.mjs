@@ -13,6 +13,7 @@ test("Only reviewed, pinned builds, including prelaunch entries",()=>{
   assert.throws(()=>validateCatalog([{...data[0],revision:"main"}]))
   for(const launch of ["javascript:alert(1)","http://example.com","https://me:pass@example.com","https://example.com/?token=123"]){
     assert.throws(()=>validateCatalog([{...data[0],launch}]))
+    assert.throws(()=>validateCatalog([{...data[0],pilot:launch}]))
   }
 })
 test("Search combines terms, repository and language",()=>{

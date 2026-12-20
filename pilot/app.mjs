@@ -88,7 +88,10 @@ export function createApp(client, {origin, invite, budget=3, local=false}) {
     } catch { res.sendStatus(502) }
   })
   app.get("/try/gnm",(_req,res)=>res.sendFile("index.html",{root:assets}))
-  app.get("/trial-config",(_req,res)=>res.set("Cache-Control","no-store").json({invite:Boolean(invite),configured:Boolean(client)}))
+  app.get("/trial-config",(_req,res)=>res.set({
+    "Cache-Control":"no-store",
+    "Access-Control-Allow-Origin":"*"
+  }).json({invite:Boolean(invite),configured:Boolean(client)}))
   app.use("/pilot",express.static(assets,{index:false}))
   if(!local) app.get("/",(_req,res)=>res.redirect("https://repo-arcade.onrender.com/"))
   app.use(express.static(site,{index:"index.html"}))
