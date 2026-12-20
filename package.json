@@ -8,6 +8,7 @@
     "preview": "astro preview --host 0.0.0.0 --port 4317",
     "check": "astro check",
     "test:e2e": "playwright test",
+    "capture:site": "CAPTURE=yes playwright test tests/site.spec.ts --grep layout",
     "local:env": "node scripts/local-env.mjs",
     "check:render": "node scripts/check-render.mjs",
     "smoke": "node scripts/smoke.mjs",

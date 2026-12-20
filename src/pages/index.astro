@@ -5,6 +5,7 @@ import "../styles/arcade.css"
 import Arcade from "../components/Arcade"
 import Wordmark from "../components/Wordmark.astro"
 import Computer from "../components/Computer.astro"
+import Sky from "../components/Sky.astro"
 import entries from "../data/projects.json"
 import { validateCatalog } from "../lib/catalog"
 const catalog = validateCatalog(entries)
@@ -23,12 +24,13 @@ const catalog = validateCatalog(entries)
       try {
         const theme = localStorage.getItem("repo-arcade-theme")
         if (["Phosphor","Amber","Ice"].includes(theme)) document.documentElement.dataset.theme = theme
+        if (localStorage.getItem("repo-arcade-motion") === "paused") document.documentElement.dataset.motion = "paused"
       } catch {}
     </script>
   </head>
   <body style="--landscape: url(/valley.svg)">
     <Arcade projects={catalog} client:load>
-      <Computer slot="computer" />
+      <Fragment slot="computer"><Sky /><Computer /></Fragment>
       <Wordmark />
     </Arcade>
   </body>

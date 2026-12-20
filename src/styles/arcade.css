@@ -41,6 +41,7 @@ header { border-bottom: 1px solid var(--line); background: #0c0c15; position: re
 .logo { gap: 11px; color: var(--accent); font: 750 22px/1 var(--display); letter-spacing: -.9px }
 .logo > span { color: var(--white) }
 .logo span span { color: var(--accent) }
+.terminal-mark { width:34px; height:34px; mask:url(/favicon.svg) center/contain no-repeat; background:currentColor }
 nav { height: 100%; gap: clamp(18px,2.6vw,42px) }
 nav button,summary,.tools button,.icon,.help-link,.source,.run,footer button { display: inline-flex; align-items: center; justify-content: center; gap: 8px }
 nav button { position: relative; font-weight: 550; color: var(--soft); font-size: 14px }
@@ -56,6 +57,9 @@ summary::-webkit-details-marker { display: none }
 .panel { position: absolute; right: 0; top: calc(100% + 7px); width: 155px; padding: 4px; background: #181824; border: 1px solid #3c3c4c; border-radius: 8px; box-shadow: 0 16px 45px #0008 }
 .panel button { justify-content: start; width: 100%; padding: 10px; gap: 12px; border-radius: 4px }
 .panel svg { margin-left: auto; color: var(--accent) }
+.panel button.motion { border-top:1px solid var(--line); margin-top:3px; border-radius:0; white-space:nowrap; gap:9px }
+.panel .motion svg { margin:0 }
+html[data-motion="paused"] .scene * { animation-play-state:paused !important }
 .hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid #3c314c; background: #0d0d21 }
 .scene { position: absolute; z-index: -2; left: 50%; transform: translateX(-50%); bottom:0; width: max(100%,1284px); aspect-ratio: 720 / 166; background: var(--landscape) center/100% 100% no-repeat }
 .scene .computer { position: absolute; width: 22%; height: auto; bottom: 5.5%; right: 7% }
@@ -174,7 +178,7 @@ dd,.shortcuts { color:var(--soft) }
   .wrap { width:calc(100% - 36px) }
   .top { height:auto; flex-wrap:wrap; padding-top:10px; gap:8px }
   .logo { font-size:20px; gap:8px }
-  .logo svg { width:28px }
+  .terminal-mark { width:28px; height:28px }
   .tools summary span:nth-child(2) { display:inline }
   .tools { gap:5px }
   .tools summary { height:32px; font-size:12px; padding:0 9px; gap:7px }
@@ -228,5 +232,6 @@ article .cover { aspect-ratio:2.12 }
   .cards:not(.rows) { grid-template-columns:minmax(0,1fr) }
 }
 @media (prefers-reduced-motion:reduce) {
+  .panel button.motion { display:none }
   *,*::before,*::after { transition:none !important; animation:none !important }
 }

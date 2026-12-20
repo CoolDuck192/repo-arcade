@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import {
   ArrowUpRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp,
-  CodeXml, Command, FolderOpen, Grid2x2, List, Monitor, Play, Search,
+  CodeXml, Command, FolderOpen, Grid2x2, List, Monitor, Pause, Play, Search,
   Shuffle, Terminal, X,
 } from "lucide-react"
 import { matchProjects, parseCommand, themes, type Project, type Theme } from "../lib/catalog"
@@ -23,6 +23,7 @@ function storeValue(key: string, value: string) {
 type Props = {projects: Project[], computer?: ReactNode, children: ReactNode}
 export default function Arcade({projects, computer, children}: Props) {
   const [theme, setTheme] = useState<Theme>("Phosphor")
+  const [paused, setPaused] = useState(false)
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("All")
   const [saved, setSaved] = useState<string[]>([])
@@ -76,6 +77,7 @@ export default function Arcade({projects, computer, children}: Props) {
 
   useEffect(() => {
     setTheme((document.documentElement.dataset.theme as Theme) || "Phosphor")
+    setPaused(document.documentElement.dataset.motion === "paused")
     try {
       const bookmarks: unknown = JSON.parse(localStorage.getItem("repo-arcade-saved") || "[]")
       if (Array.isArray(bookmarks)) setSaved(projects.map(p => p.id).filter(id => bookmarks.includes(id)))
@@ -166,10 +168,7 @@ export default function Arcade({projects, computer, children}: Props) {
     <header>
       <div className="wrap top flex items-center">
         <a className="logo flex items-center" href="/" aria-label="Repo Arcade home">
-          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" shapeRendering="crispEdges">
-            <path fill="currentColor" d="M4 4h4v4h4v4h12V8h4V4h4v4h-4v4h4v4h4v12h-4v-6h-4v6h-4v-4H12v4H8v-6H4v6H0V16h4v-4h4V8H4zM8 28h4v4H8zm16 0h4v4h-4z"/>
-            <path fill="#0b0b14" d="M8 16h5v5H8zm15 0h5v5h-5z"/>
-          </svg>
+          <i className="terminal-mark" aria-hidden="true"/>
           <span>Repo<span>Arcade</span></span>
         </a>
         <nav className="flex" aria-label="Catalog">
@@ -184,6 +183,12 @@ export default function Arcade({projects, computer, children}: Props) {
               {themes.map(t => <button key={t} data-theme={t} onClick={() => switchTheme(t)}>
                 <span className="swatch"/>{t}{theme === t && <Check size={14}/>}
               </button>)}
+              <button className="motion" onClick={() => {
+                const next = paused ? "running" : "paused"
+                document.documentElement.dataset.motion = next
+                storeValue("motion",next)
+                setPaused(!paused)
+              }}>{paused ? <Play size={14}/> : <Pause size={14}/>}{paused ? "Resume scene" : "Pause scene"}</button>
             </div>
           </details>
           <button className="icon" title="Help and commands (?)" aria-label="Help and commands" onClick={() => help.current?.showModal()}><CircleHelp size={20}/></button>

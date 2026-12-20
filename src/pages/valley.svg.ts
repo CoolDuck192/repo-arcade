@@ -29,9 +29,7 @@ export function GET() {
       rect(x,y-2,1,5,star,.28)
     }
   }
-  for (const [x,y] of [[394,49],[586,19],[177,25]]) {
-    for (let j=0; j<16; j++) rect(x+j*2,y-j,2,1,"#cebeff",1-j/16)
-  }
+  // Moving stars and wave highlights live in the foreground sky layer.
   for(let row=-38;row<38;row++) {
     if (row >= 0 && row % 6 < 1 + Math.floor(row/13)) continue
     const width = Math.round(Math.sqrt(38**2 - row**2))
