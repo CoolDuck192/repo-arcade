@@ -265,7 +265,13 @@ export default function Arcade({projects, computer, children}: Props) {
         <h2 id="details-title">{preview.name}</h2>
         <p>{preview.summary}</p>
         {preview.tip && <p>{preview.tip}</p>}
-        <code>{preview.repository} @ {preview.revision.slice(0,7)}</code>
+        <div className="repo-line">
+          <a href={"https://github.com/" + preview.repository} target="_blank" rel="noopener noreferrer"
+            aria-label={"Open " + preview.repository + " on GitHub in a new tab"}>
+            <span>github.com/{preview.repository}</span><ArrowUpRight size={15} aria-hidden="true"/>
+          </a>
+          <code>@ {preview.revision.slice(0,7)}</code>
+        </div>
         {!preview.launch && <p className="pending">Built locally · Deployment pending</p>}
         <div className="detail-actions flex items-center gap-3">{bookmark(preview)}{actions(preview,true)}</div>
       </div>}

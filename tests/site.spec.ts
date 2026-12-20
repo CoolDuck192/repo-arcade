@@ -47,6 +47,22 @@ test("command line, details, shortcuts and themes",async({page})=>{
   await input.fill("nonsense")
   await expect(page.getByText("No matching projects")).toBeVisible()
 })
+test("project details link to each repository and the exact source build",async({page})=>{
+  await page.goto("/")
+  await page.waitForSelector("astro-island:not([ssr])")
+  for(const project of projects) {
+    await page.getByRole("button",{name:"About "+project.name,exact:true}).click()
+    const dialog=page.getByRole("dialog")
+    const repo=dialog.getByRole("link",{name:"Open "+project.repository+" on GitHub in a new tab"})
+    const base="https://github.com/"+project.repository
+    await expect(repo).toBeVisible()
+    await expect(repo).toHaveAttribute("href",base)
+    await expect(repo).toHaveAttribute("target","_blank")
+    await expect(repo).toHaveAttribute("rel","noopener noreferrer")
+    await expect(dialog.getByRole("link",{name:/source on GitHub/})).toHaveAttribute("href",base+"/tree/"+project.revision)
+    await page.keyboard.press("Escape")
+  }
+})
 for(const width of [320,390,768,1024,1440]){
   test("layout at "+width,async({page})=>{
     await page.setViewportSize({width,height:850})
@@ -56,5 +72,7 @@ for(const width of [320,390,768,1024,1440]){
     expect(await page.locator("article img").evaluateAll(els=>els.every(e=>(e as HTMLImageElement).naturalWidth>0))).toBe(true)
     await page.getByRole("button",{name:"About GNM Head"}).click()
     await expect(page.getByRole("dialog")).toContainText("Google".toLowerCase())
+    await expect(page.getByRole("dialog").getByRole("link",{name:/Open google\/GNM/})).toBeVisible()
+    expect(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
   })
 }
