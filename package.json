@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "expansion": "node scripts/expansion-report.mjs",
+    "check:expansion": "node scripts/check-expansion.mjs",
+    "compare:catalog": "node scripts/compare-catalog.mjs",
     "dev": "astro dev --host 0.0.0.0",
     "build": "astro build",
     "build:pilot": "ARCADE_GNM_PILOT=enabled astro build --outDir ./dist-pilot",

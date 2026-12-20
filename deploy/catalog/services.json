@@ -1,0 +1,19 @@
+{
+  "pg": "docker.io/library/postgres@sha256:a21b89cba8b1d2fde2c32d6bf5b50d540ab370ac05e93dfc63ad36a8893341ae",
+  "mysql": "docker.io/library/mariadb@sha256:2d8656065c956480df99c4ffb304ecf7e351195bff5b46ab8aefaad644dd36dd",
+  "redis": "docker.io/library/redis@sha256:e4ee3e03ce8f75471f40937a7c6b2b0e500390b6812fcdf5cb32c01295ded446",
+  "mongo": "docker.io/library/mongo@sha256:df2d794e8d384c989c1fd36731001942aee0169d3444023743ff569c1fe2d38e",
+  "search": "docker.io/getmeili/meilisearch@sha256:c4d6ab59c18d7b3636e82af862c31861ccf8afb3e9c14dddf9d3e868840667cd",
+  "browser": "docker.io/browserless/chrome@sha256:3678a24595187a3916dc45b800c4fe962832b581227bbef193ae6f0ec5fbc14d",
+  "mail": "docker.io/axllent/mailpit@sha256:c77114b22db59fa1ce39612a85f000fd078fc518d8f75283310b7b08a54ade77",
+  "php": "docker.io/library/php@sha256:f09435151844f537f1a1effbd2168fa455c16e1033fa7699871d917915cb28c8",
+  "php84": "docker.io/library/php@sha256:bacabc3a29488e6f80a255cdc53429286c9ff7317015d814fa6620991e97afa2",
+  "composer": "docker.io/library/composer@sha256:87eb088fe4f5fdd68c9774105352631ec6f822400ef2569dbc47fd8c52441416",
+  "alpine": "docker.io/library/alpine@sha256:9db2934886712d877c932e07249c75a59e6ca27adfbccc05261987a17bef2d63",
+  "frontend": "docker.io/shlinkio/shlink-web-client@sha256:4b22fbbd02d3e574461f432d55dce6ca001147f63524f82ebfa5f76e599f877e",
+  "mailflow": "ghcr.io/maathimself/mailflow-backend@sha256:73649c83a079fe54850abcbae14a37db947d7c6242b61a41966a820ac5fce0d5",
+  "kan": "ghcr.io/kanbn/kan-migrate@sha256:04d9f3838617aad15da21ad5d612be5cccc73180f4c686e17239f01de226c942",
+  "opengym": "ghcr.io/duartesantos8/opengym-api@sha256:93ea03692500a5c0f91495423e2076ed313666307ef4cb47f4545d9b9ccf4121",
+  "sparkyfitness": "docker.io/codewithcj/sparkyfitness_server@sha256:558144b437090029021a90741678b04dedf81f0c387c02276d2855f7f5fd3334",
+  "tt-rss": "ghcr.io/tt-rss/tt-rss-web-nginx@sha256:4c950737f32d64a9521649b5ec3d78d0a8d5f83a73a6191c232f8d2f0722f22b"
+}

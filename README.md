@@ -8,6 +8,10 @@ The [catalog](https://repo-arcade.onrender.com/) and [invite-only launcher](http
 
 Open Details to visit the main GitHub repository. Source opens the exact version for this build. The theme menu also offers Pause scene. The animation respects reduced motion preferences.
 
+## Proposed expansion
+
+The [134-app expansion budget](docs/expansion.md), [desktop calculator](docs/expansion.html), [per-app table](docs/expansion.csv) and [private configurations](deploy/catalog/README.md) are separate from the live trials. The additions remain disabled. Run `npm run expansion` to refresh the estimates. A local `npm run preview:estimate` after a production build includes the additional calculator at `/expansion.html`.
+
 ## Run the catalog
 
 Use the Node version in `.node-version` and npm.

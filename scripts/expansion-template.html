@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repo Arcade · Expansion budget</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e15;color:#f4f5fa;color-scheme:dark;font:15px/1.55 system-ui,sans-serif}main{width:min(1240px,94%);margin:auto;padding:30px 0 60px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #31394a}header strong{font-size:22px;letter-spacing:-.7px}b,a,small,output{color:#76edb8}a{text-underline-offset:3px}h1{font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-1.6px;margin:32px 0 6px}h2{font-size:20px;letter-spacing:-.55px;margin:0}p{color:#b9c1d3;margin:6px 0 18px}button,input{font:inherit;color:inherit;background:#121825;border:1px solid #39435a;border-radius:6px;padding:9px 12px}button{cursor:pointer;font-weight:550}button:hover,input:focus{border-color:#76edb8}button[aria-pressed=true],.main{color:#0b1615;background:#76edb8;border-color:#76edb8}nav{gap:9px;justify-content:flex-start}.note,header small,th,output,.kicker{font:13px/1.45 ui-monospace,monospace}header small{border:1px solid #403c33;background:#231e17;color:#ffcb81;padding:6px 12px;border-radius:30px}.panel{background:#131825;border:1px solid #2b3345;border-radius:14px;padding:22px}.model{display:grid;grid-template-columns:1fr 1.45fr;gap:20px;margin:18px 0 25px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:13px 18px;margin-top:17px}label{font-size:13px;color:#c9cfde}label input{margin-top:6px;color:white;display:block;width:100%;font-family:ui-monospace,monospace}input[type=checkbox]{width:16px;height:16px;accent-color:#76edb8;cursor:pointer}.big{font:700 48px/1.2 ui-monospace,monospace;letter-spacing:-2px}.kicker{color:#c3c9d8;letter-spacing:1px;text-transform:uppercase}.summary{display:flex;flex-direction:column;gap:10px}.metric{display:flex;justify-content:space-between;gap:15px;border-top:1px solid #2a3449;padding-top:9px;align-items:center}.metric strong,td{font-variant-numeric:tabular-nums}.bar{margin:4px 0 6px;display:flex;height:13px;border-radius:4px;overflow:hidden;background:#2c364b}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:9px}.a{background:#76edb8}.b{background:#bc9af2}.c{background:#71c9f8}#warn{font-size:13px;color:#ffcc89;margin:0}.note{color:#a2b1c8;font-size:12px;margin:16px 0 0}#table{border-radius:9px;border:1px solid #30384b;max-height:560px;overflow:auto;margin:13px 0 16px}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;white-space:nowrap}th{position:sticky;top:0;background:#1d2434;color:#c3c9d7;z-index:1}th,td{padding:11px 14px;border-bottom:1px solid #252e40}tbody tr:hover{background:#181f30}td a{font-weight:550;text-decoration:none}td a:hover{text-decoration:underline}td:nth-last-child(-n+2),th:nth-last-child(-n+2){text-align:right}td:nth-child(5){font-size:12px;color:#b9c1d3}details{padding:18px 0;border-block:1px solid #30384b}summary{cursor:pointer;color:#bfcbe0}details p{margin-top:14px}#search{width:255px}#count{color:#76edb8}#appcount{font-size:14px;letter-spacing:0}#reset{padding:5px 12px;font-size:13px}#blank{padding:14px 20px}@media(max-width:840px){.model{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><strong><b>&gt;_</b> Repo<b>Arcade</b></strong><small>Planning only · 0 new apps enabled</small></header>
+<h1>Expansion budget</h1>
+<p>134 proposed apps · 20 December 2026 · USD before credits and taxes. The four existing trials are excluded.</p>
+<nav aria-label="Select apps"><button id="ten">First ten</button><button id="all">All 134</button><button id="none">Clear selection</button><span id="appcount" role="status"></span></nav>
+<div class="model">
+<section class="panel">
+<div class="row"><h2>Assumptions</h2><button id="reset">Reset</button></div>
+<div class="inputs">
+<label>Sessions per month<input id="sessions" type="number" min="0" step="1"></label>
+<label>Billed minutes per session<input id="minutes" type="number" min="0" step="1"></label>
+<label>Stored GiB per app<input id="stored" type="number" min="0" step="0.5"></label>
+<label>Setup minutes per app<input id="setup" type="number" min="0" step="5"></label>
+<label>Extra Render cost ($/mo)<input id="launcher" type="number" min="0" step="1"></label>
+<label>Render overage (GB/mo)<input id="overage" type="number" min="0" step="1"></label>
+</div>
+<p class="note">Sessions are shared equally across the selection. Include startup and cleanup in the minutes. Set Render to $7 to model a Starter launcher.</p>
+</section>
+<section class="panel summary" aria-live="polite">
+<div class="row"><div><div class="kicker">Additional monthly cost</div><output class="big" id="monthly"></output></div><div><div class="kicker">First month</div><strong id="first"></strong></div></div>
+<div class="bar" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+<div class="metric"><span><i class="dot a"></i>Daytona sessions</span><strong id="usage"></strong></div>
+<div class="metric"><span><i class="dot b"></i>Stored images and snapshots</span><strong id="storage"></strong></div>
+<div class="metric"><span><i class="dot c"></i>Additional Render and bandwidth</span><strong id="render"></strong></div>
+<div class="metric"><span>Setup compute · once</span><strong id="startup"></strong></div>
+<p id="warn"></p>
+</section>
+</div>
+<div class="row"><h2>Choose apps <span id="count"></span></h2><input id="search" type="search" placeholder="Filter apps or categories" aria-label="Filter apps"></div>
+<p class="note">Select any combination to model a rollout. Nothing here launches an app or changes your accounts. Image sizes cover compressed primary layers only.</p>
+<div id="table"><table><thead><tr><th>Include</th><th>App ↗</th><th>Category</th><th>vCPU / GiB RAM</th><th>Dependencies</th><th>Image GiB</th><th>Cost / visit</th></tr></thead><tbody></tbody></table><p id="blank" hidden>No matching apps.</p></div>
+<details><summary>Pricing, capacity and limitations</summary>
+<p>The <a href="https://www.pikapods.com/apps">reference list</a> includes Immich and Twenty, already in the original group. The proposed expansion is disabled. All figures estimate future usage on the selected apps.</p>
+<p>Each profile has 1, 2 or 4 vCPUs, 2, 4 or 8 GiB of RAM and a 10 GiB disk. <a href="https://www.daytona.io/pricing">Daytona compute</a> is modeled at $0.0504/vCPU-hour, $0.0162/GiB-hour of RAM and $0.000108/GiB-hour of disk above 5 GiB. <a href="https://www.daytona.com/pricing">Snapshot storage</a> costs $0.000108/GiB-hour for a modeled 730-hour month. Actual region, plan, image size and traffic mix can change the estimate.</p>
+<p>The existing launcher supports one simultaneous session and three starts per process by default. Larger traffic scenarios need new capacity controls. <a href="https://render.com/pricing">Render</a> overage is modeled at $0.15 per GB beyond the included amount. External API use, dedicated databases, GPUs, licenses, additional engineering, retries, taxes and existing costs are excluded. This calculator has no access to billing accounts.</p>
+</details>
+</main>
+<script>
+"use strict"
+const apps=/*DATA*/
+/*MODEL*/
+const get=id=>document.getElementById(id)
+const usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"})
+const selected=new Set()
+const records=[]
+const initial=apps.filter(x=>x.firstBatch)
+function params(){
+ return Object.fromEntries(Object.keys(defaults).map(k=>[k,Math.max(0,Number(get(k).value)||0)]))
+}
+function render(){
+ const values=params(),chosen=apps.filter(x=>selected.has(x.id)),out=estimate(chosen,values)
+ for(const k of ["monthly","first","usage","storage","render"])get(k).textContent=usd.format(out[k])
+ get("startup").textContent=usd.format(out.setup)
+ get("appcount").textContent=out.n+" selected"
+ get("count").textContent="· "+out.n+" / 134"
+ get("warn").textContent=out.n?out.requiredHours.toFixed(1)+" session hours per month · "+out.slots+" concurrent slot"+(out.slots===1?"":"s")+" minimum with evenly distributed traffic. Current pilot has one slot.":"Choose apps to model the cost."
+ const parts=[out.usage,out.storage,out.render]
+ document.querySelectorAll(".bar i").forEach((el,i)=>el.style.width=(out.monthly?100*parts[i]/out.monthly:0)+"%")
+ get("ten").setAttribute("aria-pressed",String(out.n===initial.length&&initial.every(p=>selected.has(p.id))))
+ get("all").setAttribute("aria-pressed",String(out.n===apps.length))
+ for(const {app,box,cost} of records){
+   box.checked=selected.has(app.id)
+   cost.textContent="$"+estimate([app],values).perSession.toFixed(4)
+ }
+}
+function choose(list){
+ selected.clear()
+ list.forEach(a=>selected.add(a.id))
+ render()
+}
+for(const app of [...initial,...apps.filter(x=>!x.firstBatch)]){
+ const row=document.querySelector("tbody").insertRow()
+ const box=document.createElement("input")
+ box.type="checkbox"
+ box.setAttribute("aria-label","Include "+app.name)
+ box.onchange=()=>{if(box.checked)selected.add(app.id);else selected.delete(app.id);render()}
+ row.insertCell().append(box)
+ const link=document.createElement("a")
+ link.textContent=app.name
+ link.href="https://"+app.host+"/"+app.repository
+ link.target="_blank"
+ link.rel="noreferrer noopener"
+ row.insertCell().append(link)
+ for(const val of [app.category,app.resources.cpu+" / "+app.resources.memory,app.services.join(" + "),app.imageBytes?(app.imageBytes/2**30).toFixed(3):"Build needed"])row.insertCell().textContent=val
+ const cost=row.insertCell()
+ records.push({app,row,box,cost})
+}
+get("search").oninput=()=>{
+ const q=get("search").value.trim().toLowerCase()
+ for(const {app,row} of records)row.hidden=![app.name,app.id,app.category,...app.services].join(" ").toLowerCase().includes(q)
+ get("blank").hidden=records.some(r=>!r.row.hidden)
+}
+get("all").onclick=()=>choose(apps)
+get("ten").onclick=()=>choose(initial)
+get("none").onclick=()=>choose([])
+for(const k of Object.keys(defaults))get(k).oninput=render
+get("reset").onclick=()=>{
+ for(const [k,value] of Object.entries(defaults))get(k).value=value
+ get("search").value=""
+ get("search").oninput()
+ choose(apps)
+}
+get("reset").click()
+</script>
+</body>
+</html>
