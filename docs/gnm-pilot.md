@@ -10,7 +10,7 @@ The launcher uses `npm ci --prefix pilot --ignore-scripts --omit=dev` for the bu
 
 - `DAYTONA_API_KEY` should be a dedicated [Daytona key](https://app.daytona.io/dashboard/keys) for the organization holding the snapshot. Select only `write:sandboxes` and `delete:sandboxes`. Prefer a separate organization for an eventual public launch. [Daytona permissions](https://www.daytona.io/docs/en/api-keys/) describe organization-wide access.
 - `ARCADE_INVITE` should be a random value of at least 24 characters. Generate it in Render. Share only the invite with trusted testers.
-- `ARCADE_TRIAL_LIMIT` is optional. It defaults to 3 starts per server process, with a range of 1 to 20. Restarts, deploys and [free service sleep](https://render.com/docs/free) reset it. This is a testing limit. It cannot enforce a monthly spend cap.
+- `ARCADE_TRIAL_LIMIT` is optional. It defaults to 20 starts per server process, with a range of 1 to 20. Restarts, deploys and [free service sleep](https://render.com/docs/free) reset it. This is a testing limit. It cannot enforce a monthly spend cap.
 
 Save and deploy. The launcher checks access to the configured snapshot on startup. The [health endpoint](https://repo-arcade-play.onrender.com/healthz) returns a boolean flag named `configured`. If it is false, check the two values and the active snapshot, then restart the launcher. Reopen GNM Details to check for a Run button. A fresh trial verifies create and delete privileges. Opening Details or loading the entry page alone costs no sandbox time.
 
@@ -26,7 +26,7 @@ Save and deploy. The launcher checks access to the configured snapshot on startu
 
 Ordinary deploys and health checks do not start a sandbox. An operator can verify a specific launcher revision on Render by setting `ARCADE_VERIFY_RELEASE` to the full Git SHA, an `@` and a Unix timestamp in milliseconds up to 180 seconds ahead. This is a short window to start the check. Set the variable back to `off` after the deployment starts. A service restart within the window with the flag still enabled can start another check. Run checks with no other trials in progress.
 
-The check uses one billable trial. It calls the invite, viewer, expression and end routes over the internal loopback interface. The Render app log reports `GNM release check` with the stage or mesh counts. Confirm the trial was deleted in Daytona. A cold start may take several minutes. Do not put credentials in the release flag.
+The current check uses one billable HedgeDoc trial with a linked database. It calls the invite, status, open and end routes over the internal loopback interface and verifies the signed editor response. Look for `HedgeDoc release check` in the Render app log and confirm both machines are deleted in Daytona. Keep all credentials out of the release flag.
 
 ## Rebuild and verify
 

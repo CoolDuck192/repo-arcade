@@ -36,4 +36,5 @@ audio{width:100%;height:40px;min-width:0}
 #studio .source{display:inline-block;margin-top:12px;overflow-wrap:anywhere}
 :focus-visible{outline:2px solid #a9a0ff;outline-offset:3px}
 [hidden]{display:none}
+#credentials:not(:empty){display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#0c0c14;padding:12px;margin:12px 0;user-select:all}
 @media(max-width:430px){.brand span{display:none}section>div{padding:20px}section{margin:20px auto}}

@@ -1,13 +1,17 @@
 import {test, expect} from "@playwright/test"
-import projects from "../src/data/projects.json" with {type: "json"}
-import {matchProjects} from "../src/lib/catalog"
+import core from "../src/data/projects.json" with {type: "json"}
+import {projects} from "../src/lib/projects"
+import {matchProjects,pageSize} from "../src/lib/catalog"
 
 test("browse, narrow, save and restore projects",async({page})=>{
   const errors:string[] = []
   page.on("pageerror",err=>errors.push(err.message))
   await page.goto("/")
   await page.waitForSelector("astro-island:not([ssr])")
-  await expect(page.getByRole("article")).toHaveCount(projects.length)
+  await expect(page.getByRole("article")).toHaveCount(pageSize)
+  await expect(page.getByRole("heading",{name:/All projects/})).toContainText(String(projects.length))
+  await page.getByRole("button",{name:/Show .* more/}).click()
+  await expect(page.getByRole("article")).toHaveCount(2*pageSize)
   await page.getByLabel("Category").selectOption({label:"Audio"})
   await expect(page.getByRole("article")).toHaveCount(projects.filter(p=>p.category==="Audio").length)
   await page.getByRole("button",{name:"Save VoiceStudio",exact:true}).click()
@@ -45,7 +49,7 @@ test("command line, details, shortcuts and themes",async({page})=>{
   await page.keyboard.press("Escape")
   await input.fill("search TypeScript")
   await input.press("Enter")
-  await expect(page.getByRole("article")).toHaveCount(matchProjects(projects,"TypeScript").length)
+  await expect(page.getByRole("article")).toHaveCount(Math.min(pageSize,matchProjects(projects,"TypeScript").length))
   await input.fill("nonsense")
   await expect(page.getByText("No matching projects")).toBeVisible()
 })
@@ -97,7 +101,7 @@ test("details only enable Run when the pilot is configured and never start a ses
 test("project details link to each repository and the exact source build",async({page})=>{
   await page.goto("/")
   await page.waitForSelector("astro-island:not([ssr])")
-  for(const project of projects) {
+  for(const project of core) {
     await page.getByRole("button",{name:"About "+project.name,exact:true}).click()
     const dialog=page.getByRole("dialog")
     const repo=dialog.getByRole("link",{name:"Open "+project.repository+" on GitHub in a new tab"})
@@ -109,6 +113,36 @@ test("project details link to each repository and the exact source build",async(
     await expect(dialog.getByRole("link",{name:/source on GitHub/})).toHaveAttribute("href",base+"/tree/"+project.revision)
     await page.keyboard.press("Escape")
   }
+})
+test("show all sources, filter trials and never request pending launches",async({page})=>{
+  const requests:string[]=[]
+  await page.route("https://repo-arcade-play.onrender.com/**",route=>{
+    const project=new URL(route.request().url()).searchParams.get("project")
+    requests.push(project||"")
+    return route.fulfill({headers:{"Access-Control-Allow-Origin":"*"},json:{project,configured:true,invite:true}})
+  })
+  await page.goto("/")
+  await page.waitForSelector("astro-island:not([ssr])")
+  const trials=page.getByRole("button",{name:/Trials only/})
+  await trials.click()
+  await expect(page.locator(".toolbar h2")).toContainText(String(projects.filter(p=>!!p.pilot).length))
+  const input=page.getByRole("textbox")
+  const pending=projects.find(p=>!!p.pending)
+  if(pending){
+    await input.fill(pending.repository)
+    await expect(page.getByRole("article")).toHaveCount(0)
+    await trials.click()
+    await page.getByRole("button",{name:"About "+pending.name,exact:true}).click()
+    await expect(page.getByRole("dialog")).toContainText(pending.pending!)
+    await expect(page.getByRole("dialog").getByRole("link",{name:/Run /})).toHaveCount(0)
+    await page.keyboard.press("Escape")
+  }
+  await input.fill("glitchtip")
+  await page.getByRole("button",{name:"About GlitchTip",exact:true}).click()
+  const dialog=page.getByRole("dialog")
+  await expect(dialog.getByRole("link",{name:/source on gitlab.com/})).toHaveAttribute("href",/gitlab.com\/glitchtip\/glitchtip-backend\/-\/tree\//)
+  await expect(dialog.getByRole("link",{name:/Run GlitchTip/})).toBeVisible()
+  expect(requests).toEqual(["glitchtip"])
 })
 for(const width of [320,390,768,1024,1440]){
   test("layout at "+width,async({page})=>{

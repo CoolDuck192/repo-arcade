@@ -108,6 +108,7 @@ export function plan(id){
     if(!Object.hasOwn(companions,type))continue
     const name=["pg","mysql","mongo"].includes(type)?"db":type
     services[name]={...companions[type]}
+    if(type==="pg"&&["wiki-js","notifuse"].includes(id))services[name].image=images.pg17
   }
   if(p.id==="kan")services.migrate={image:images.kan,environment:{POSTGRES_URL:postgres},depends_on:["db"]}
   if(p.id==="opengym")services.api={image:images.opengym,environment:{PORT:"3000"}}

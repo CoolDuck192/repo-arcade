@@ -5,6 +5,44 @@ const statusLine=get("status"), start=get("start"), timer=get("timer")
 let session, nextCheck, deadline, ticking, pending
 let appWindow
 const project=location.pathname.split("/")[2]
+const config=await fetch("/trial-config?project="+encodeURIComponent(project)).then(r=>r.json()).catch(()=>({}))
+const guides={
+  gitea:"Choose SQLite3 in the setup form. Leave optional integrations off and create a temporary administrator.",
+  freshrss:"Select SQLite and create a temporary reader account. External feeds cannot be fetched in this trial.",
+  mediawiki:"Select the setup link and use SQLite. The installer can generate a configuration file. Uploading server files is disabled.",
+  nextcloud:"Create an administrator and use SQLite. Skip recommended apps and use only sample files.",
+  gonic:"Sign in with admin and admin. The music library starts empty.",
+  ghost:"Open /ghost in the app tab to set up your temporary blog.",
+  shiori:"Use the initial account shiori with password gopher to explore the library.",
+  joplin:"Sign in with the initial account admin@localhost and password admin. This is a temporary Joplin Server for personal, noncommercial use.",
+  grocy:"Sign in with admin and admin. Add a product to your pantry.",
+  bookstack:"Sign in with admin@admin.com and password password. Create a book and add a page.",
+  "tt-rss":"Use the temporary account shown after opening the reader. External feeds are blocked.",
+  traggo:"Use the default admin account and admin password to create a time entry.",
+  shlink:"Add a server in the web client. Use the temporary user value as the server URL and the password as the API key.",
+  roundcube:"Explore the login interface. No external mailbox or mail delivery is connected.",
+  poznote:"Sign in with the temporary defaults shown on the login screen. Create a note and organize it into a folder.",
+  churchcrm:"Use the temporary MySQL settings listed here after opening the installer. Use fictional records only.",
+  suitecrm:"Use the temporary MySQL settings shown here after opening the installer. Use an existing database user and skip email setup.",
+  mautic:"Use the temporary MySQL settings shown here after opening the installer. Leave outbound campaigns disabled.",
+  "paperless-ngx":"Use the temporary account to explore the document manager. Background OCR is unavailable.",
+  "wiki-js":"Use only fictional details in setup. This workspace is discarded when the trial ends.",
+  "rocket-chat":"Set up a temporary admin account. External registration and cloud services are unavailable.",
+  opengym:"Create a disposable profile. Avoid saving a permanent passkey on this temporary domain.",
+  wallabag:"Use the Register link to create a throwaway user. Remote sites are unreachable from the sandbox.",
+  "code-server":"Use the temporary password shown here after opening the editor. Try creating a local file and editing it.",
+  gotify:"The temporary login is shown here after you open the app.",
+  "open-webui":"Explore the interface and settings. No language model or external AI provider is connected.",
+  opentodo:"Use the temporary password shown here as the setup token.",
+  kan:"Choose Sign up and use an email and password. Magic links are unavailable.",
+  matomo:"Explore the setup wizard with a temporary database. Do not connect a real website.",
+  "uptime-kuma":"Create an account and explore the monitor settings. Remote network checks are disabled.",
+  wordpress:"Choose a language, name the site and set a temporary administrator password. Use fictional contact details.",
+  "pocket-id":"This trial uses a temporary domain. Avoid adding a permanent passkey to your personal devices.",
+  vaultwarden:"Use fictional credentials. Never import a real vault.",
+  n8n:"Create a temporary owner account and try a manual workflow using sample data.",
+  umami:"Use the initial account admin and password umami. Use a fictional website."
+}
 const meta={
   gnm:{name:"GNM Head",repo:"google/GNM",cover:"gnm",loading:"Loading the GNM model…",
     intro:"Explore a 3D head in a private Daytona session. Try changing its expression, then drag the model to see it from another angle."},
@@ -16,18 +54,23 @@ const meta={
   twenty:{name:"Twenty",repo:"twentyhq/twenty",cover:"twenty",loading:"Building your CRM database. This can take a few minutes…",
     intro:"Set up a disposable sales workspace in Twenty. Add a company, a contact and a deal. The first launch takes a few minutes.",
     guide:"Choose Continue with Email and create a temporary account with a fictional address and throwaway password. Skip the email and calendar connections. Create a company and a deal."}
-}[project]
+}[project]||{...config.meta,name:config.meta?.name||"Private trial",repo:config.meta?.repo||"",
+  intro:(config.meta?.intro||"")+" This free trial is for noncommercial use. External integrations and email delivery are disabled.",
+  loading:"Starting the application and preparing its data…",
+  guide:guides[project]||"Follow the first-run steps if prompted. Use a fictional address and a throwaway password. Any temporary login appears here after opening the app."}
 document.title=meta.name+" · Repo Arcade"
 get("name").textContent=meta.name
 get("slug").textContent="> "+meta.repo.toUpperCase()+" • PILOT"
-get("cover").src="/covers/"+meta.cover+".svg"
+if(meta.cover)get("cover").src="/covers/"+meta.cover+".svg"
+else get("cover").hidden=true
 get("intro").textContent=meta.intro
 for(const link of document.querySelectorAll(".source")){
-  link.href="https://github.com/"+meta.repo
-  link.textContent="github.com/"+meta.repo+" ↗"
+  const host=meta.host||"github.com"
+  link.href="https://"+host+"/"+meta.repo
+  link.textContent=host+"/"+meta.repo+" ↗"
 }
 panel.hidden=false
-let config
+if(meta.detached)get("cleanup").textContent="This app runs in an isolated tab. Return here and select End session to delete the sandbox, or close this launcher. The 30-minute limit still applies."
 
 async function post(method, value){
   const r=await fetch("/api/"+method, {method:"POST",headers:{"Content-Type":"application/json"},
@@ -44,6 +87,7 @@ function reset(message){
   if(appWindow&&!appWindow.closed) appWindow.close()
   appWindow=null
   get("native").hidden=true
+  get("credentials").textContent=""
   frame.hidden=stop.hidden=true
   frame.removeAttribute("src")
   panel.hidden=entry.hidden=false
@@ -57,7 +101,7 @@ function end(message){
   if(id) post("end",{id}).catch(()=>{ statusLine.textContent="Disconnected. Automatic session cleanup is enabled." })
 }
 function draw(){
-  if(appWindow?.closed) return end("App tab closed. Your sandbox is being deleted.")
+  if(appWindow?.closed&&!meta.detached) return end("App tab closed. Your sandbox is being deleted.")
   const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000))
   timer.textContent=Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,"0")
   if(!remaining) end("Time is up. Your session has ended.")
@@ -123,9 +167,11 @@ get("open").onclick=async ()=>{
   appWindow=child
   get("open").disabled=true
   try {
-    const {url}=await post("open",{id})
+    const {url,login}=await post("open",{id})
     if(session!==id || child.closed) return
     if(new URL(url).protocol!=="https:") throw Error("Invalid link")
+    if(login)get("credentials").textContent=(login.database?"MySQL host "+login.host+"\nDatabase "+login.database+"\n":"")+
+      (login.user?"Temporary user "+login.user+"\n":"")+"Temporary password "+login.password
     child.location.replace(url)
     get("app-status").textContent=meta.name+" is open in a separate tab."
     clearTimeout(nextCheck)
@@ -144,16 +190,16 @@ window.addEventListener("pagehide",()=>{
   navigator.sendBeacon("/api/end",new Blob([JSON.stringify({id:session})],{type:"application/json"}))
   reset("Session closed.")
 })
-fetch("/trial-config?project="+encodeURIComponent(project)).then(r=>r.json()).then(data=>{
+function configure(data){
   if(!data.configured || data.project!==project){
     entry.hidden=true
     statusLine.textContent="The private pilot is awaiting activation. No session has started."
     return
   }
-  config=data
   if(project==="voicestudio") get("intro").textContent+=data.speech?
     " Generate a line with ElevenLabs or use the sample chime.":" Sample audio only. Speech generation is turned off."
   get("invite-field").hidden=!data.invite
   get("invite").required=data.invite
   start.disabled=false
-}).catch(()=>{statusLine.textContent="Could not reach the launcher."})
+}
+configure(config)

@@ -92,6 +92,16 @@ article:nth-child(3n+2) .cover { background: radial-gradient(ellipse at bottom c
 article:nth-child(3n+3) .cover { background: radial-gradient(ellipse at bottom center,#5f3045,#241621); color:#ffc283 }
 .cover img { width:100%; height:100%; object-fit:cover; display:block }
 .cover:focus-visible { outline-offset:-4px }
+.project-art { position:relative; display:grid; place-items:center; width:100%; height:100%; color:var(--ink); background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--ink) 23%,#111021),#11101e 92%) }
+.project-art::before { content:""; position:absolute; inset:0; background:radial-gradient(currentColor .7px,transparent 1px) 50% 50%/12px 12px; opacity:.21 }
+.project-art>svg { position:absolute; width:100%; height:100%; opacity:.55 }
+.chip { display:grid; place-items:center; z-index:1; width:60px; height:60px; background:#151425; border:2px solid; border-radius:10px; box-shadow:0 4px 0 -1px currentColor,0 0 24px color-mix(in srgb,var(--ink) 22%,transparent) }
+.trial-filter,.more { display:flex; align-items:center; justify-content:center; gap:10px; color:#cccbe4; font-size:13px }
+.trial-filter { min-height:38px; padding:0 13px; border:1px solid var(--line); border-radius:6px; background:var(--pane) }
+.trial-filter:hover,.trial-filter[aria-pressed=true] { color:var(--accent); border-color:var(--accent) }
+.trial-filter span { font:12px var(--mono); color:var(--accent) }
+.more { padding:28px 0 2px; color:var(--muted) }
+.meta em { font:11px var(--mono); color:#eec28e; float:right }
 .bookmark { border:1px solid #ffffff30; color:#eeeeff; background:#10111dc9; width:34px; height:34px }
 article .bookmark { position:absolute; top:13px; right:13px }
 .bookmark[aria-pressed="true"] { color:var(--accent) }

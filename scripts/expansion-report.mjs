@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync} from "node:fs"
 import {estimate,defaults,prices} from "./expansion-budget.mjs"
 const read=name=>readFileSync(name,"utf8")
 const apps=JSON.parse(read("deploy/catalog/apps.json"))
+const releases=JSON.parse(read("deploy/catalog/releases.json"))
 const initial=apps.filter(p=>p.firstBatch)
 const usd=n=>"$"+n.toFixed(2)
 const html=read("scripts/expansion-template.html")
@@ -13,7 +14,7 @@ const table=[["App","Batch","Launch status","Category","Source repository","Sour
 for(const app of apps){
   const {cpu,memory,disk}=app.resources
   const cost=estimate([app])
-  table.push([app.name,app.firstBatch?"First ten":"Later","Disabled",app.category,"https://"+app.host+"/"+app.repository,app.revision,app.license,
+  table.push([app.name,app.firstBatch?"First ten":"Later",releases[app.id],app.category,"https://"+app.host+"/"+app.repository,app.revision,app.license,
     app.image||"Build "+app.build,app.port,app.services.join(" + "),cpu,memory,disk,
     app.imageBytes?cost.imageGiB.toFixed(4):"Unknown",cost.perSession.toFixed(5),cost.storage.toFixed(5)])
 }
@@ -38,4 +39,4 @@ const report=read("scripts/expansion-template.md")
   .replace("{{license}}",String(apps.filter(p=>p.license==="review").length))
   .replace("{{hourly}}",(full.perSession*60/defaults.minutes).toFixed(5))
 writeFileSync("docs/expansion.md",report)
-console.log("Offline report",apps.length,"proposed apps",usd(full.monthly),"monthly",usd(full.first),"first month")
+console.log("Offline report",apps.length,"additional apps",usd(full.monthly),"monthly",usd(full.first),"first month")

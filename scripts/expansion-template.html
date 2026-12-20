@@ -12,7 +12,7 @@
 <main>
 <header><strong><b>&gt;_</b> Repo<b>Arcade</b></strong><small>Planning only · 0 new apps enabled</small></header>
 <h1>Expansion budget</h1>
-<p>134 proposed apps · 20 December 2026 · USD before credits and taxes. The four existing trials are excluded.</p>
+<p>134 additional apps · 20 December 2026 · USD before credits and taxes. The four existing trials are excluded.</p>
 <nav aria-label="Select apps"><button id="ten">First ten</button><button id="all">All 134</button><button id="none">Clear selection</button><span id="appcount" role="status"></span></nav>
 <div class="model">
 <section class="panel">
@@ -41,9 +41,9 @@
 <p class="note">Select any combination to model a rollout. Nothing here launches an app or changes your accounts. Image sizes cover compressed primary layers only.</p>
 <div id="table"><table><thead><tr><th>Include</th><th>App ↗</th><th>Category</th><th>vCPU / GiB RAM</th><th>Dependencies</th><th>Image GiB</th><th>Cost / visit</th></tr></thead><tbody></tbody></table><p id="blank" hidden>No matching apps.</p></div>
 <details><summary>Pricing, capacity and limitations</summary>
-<p>The <a href="https://www.pikapods.com/apps">reference list</a> includes Immich and Twenty, already in the original group. The proposed expansion is disabled. All figures estimate future usage on the selected apps.</p>
+<p>The <a href="https://www.pikapods.com/apps">reference list</a> includes Immich and Twenty, already in the original group. This model assumes one retained snapshot per project. The current launcher uses shared service snapshots and creates apps on demand. All figures estimate future usage on the selected apps.</p>
 <p>Each profile has 1, 2 or 4 vCPUs, 2, 4 or 8 GiB of RAM and a 10 GiB disk. <a href="https://www.daytona.io/pricing">Daytona compute</a> is modeled at $0.0504/vCPU-hour, $0.0162/GiB-hour of RAM and $0.000108/GiB-hour of disk above 5 GiB. <a href="https://www.daytona.com/pricing">Snapshot storage</a> costs $0.000108/GiB-hour for a modeled 730-hour month. Actual region, plan, image size and traffic mix can change the estimate.</p>
-<p>The existing launcher supports one simultaneous session and three starts per process by default. Larger traffic scenarios need new capacity controls. <a href="https://render.com/pricing">Render</a> overage is modeled at $0.15 per GB beyond the included amount. External API use, dedicated databases, GPUs, licenses, additional engineering, retries, taxes and existing costs are excluded. This calculator has no access to billing accounts.</p>
+<p>The existing launcher supports one simultaneous session and 20 starts per process by default. Larger traffic scenarios need new capacity controls. <a href="https://render.com/pricing">Render</a> overage is modeled at $0.15 per GB beyond the included amount. External API use, dedicated databases, GPUs, licenses, additional engineering, retries, taxes and existing costs are excluded. This calculator has no access to billing accounts.</p>
 </details>
 </main>
 <script>

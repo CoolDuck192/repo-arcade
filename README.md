@@ -1,16 +1,16 @@
 # Repo Arcade
 
-A terminal-inspired catalog of GitHub projects that visitors can try in a hosted installation. It uses Astro, React, TypeScript and Tailwind. Search, keyboard commands, bookmarks, grid and list views, and three color themes work in the browser.
+A terminal-inspired catalog of GitHub projects that visitors can try in a private, disposable installation. It uses Astro, React, TypeScript and Tailwind. Search, keyboard commands, bookmarks, grid and list views, and three color themes work in the browser.
 
 ![The Repo Arcade catalog](docs/arcade.png)
 
-The [catalog](https://repo-arcade.onrender.com/) and [invite-only launcher](https://repo-arcade-play.onrender.com/) run on Render. Details checks availability before offering Run. The launcher starts disposable Daytona sessions for GNM, VoiceStudio, Immich and Twenty. See [app setup and optional ElevenLabs speech](docs/app-pilots.md), [GNM](docs/gnm-pilot.md), the [hosting comparison](docs/hosting.md) and [cost calculator](docs/costs.html).
+The [catalog](https://repo-arcade.onrender.com/) and [invite-only launcher](https://repo-arcade-play.onrender.com/) run on Render. Each details panel checks availability before offering Run. The launcher hosts the original four trials and the enabled expansion in disposable Daytona sandboxes. See [app setup and optional ElevenLabs speech](docs/app-pilots.md), [GNM](docs/gnm-pilot.md), the [hosting comparison](docs/hosting.md) and [cost calculator](docs/costs.html).
 
-Open Details to visit the main GitHub repository. Source opens the exact version for this build. The theme menu also offers Pause scene. The animation respects reduced motion preferences.
+Open Details to visit the upstream repository. Source opens the reviewed revision or the vendor repository for a binary release. The theme menu also offers Pause scene. The animation respects reduced motion preferences.
 
-## Proposed expansion
+## PikaPods catalog
 
-The [134-app expansion budget](docs/expansion.md), [desktop calculator](docs/expansion.html), [per-app table](docs/expansion.csv) and [private configurations](deploy/catalog/README.md) are separate from the live trials. The additions remain disabled. Run `npm run expansion` to refresh the estimates. A local `npm run preview:estimate` after a production build includes the additional calculator at `/expansion.html`.
+The [134-app expansion budget](docs/expansion.md), [desktop calculator](docs/expansion.html), [per-app table](docs/expansion.csv) and [private configurations](deploy/catalog/README.md) cover 134 projects beyond the original four. [Trial status](deploy/catalog/releases.json) controls the launcher and catalog. The budget models a snapshot per project. The deployed setup uses shared dependency snapshots and on-demand app images. Run `npm run expansion` to refresh the estimates. A local `npm run preview:estimate` after a production build includes the additional calculator at `/expansion.html`.
 
 ## Run the catalog
 

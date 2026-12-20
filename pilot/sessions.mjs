@@ -1,6 +1,7 @@
 import { randomUUID,randomBytes } from "node:crypto"
 import {readFile} from "node:fs/promises"
 import { idleMinutes, ttlMinutes, trialConfig, projects } from "./config.mjs"
+import {imageRequest,isolation,launchImage,probeImage} from "./images.mjs"
 
 const minute = 60_000
 const coldLimit = 440_000
@@ -42,7 +43,7 @@ export class Sessions {
     if(this.remaining < 1) return {state:"limit"}
     const now = this.clock()
     this.remaining--
-    const s = {id, project, abort:new AbortController(), takes:0, name:"repo-arcade-"+project+"-" + randomUUID(), state:"preparing",
+    const s = {id, project, abort:new AbortController(), takes:0, name:"repo-arcade-"+project+"-" + randomUUID().replaceAll("-","").slice(0,24), state:"preparing",
       lastSeen:now, created:now, deadline:now + ttlMinutes*minute, lastRefresh:now}
     this.active = s
     s.job = this.boot(s).catch(error => {
@@ -61,13 +62,13 @@ export class Sessions {
     }
     if(s.ending) return
     s.requested = true
-    const {snapshot, port, command, check}=projects[s.project]
-    const machine = s.machine = await this.client.create({...trialConfig, snapshot, name:s.name,
-      labels:{...trialConfig.labels,project:s.project}}, {timeout:360})
+    const def=projects[s.project]
+    const {snapshot, port, command, check}=def
+    const opts={...trialConfig,name:s.name,labels:{...trialConfig.labels,project:s.project}}
+    const request=def.dynamic?imageRequest(def):{snapshot}
+    const machine = s.machine = await this.client.create({...opts,...request}, {timeout:360})
     if(s.ending) return
-    if(machine.public || machine.autoDeleteInterval !== 0 || !machine.autoDestroyAt || !machine.networkBlockAll) {
-      throw Error("Trial isolation unavailable")
-    }
+    isolation(machine)
     s.deadline = Math.min(s.deadline, Date.parse(machine.autoDestroyAt))
     if(!Number.isFinite(s.deadline)) throw Error("Missing expiry")
     s.state = "loading"
@@ -75,6 +76,18 @@ export class Sessions {
     const address=new URL(s.preview.url)
     if(address.protocol!=="https:") throw Error("Unexpected preview transport")
     if(s.ending) return
+    if(def.dynamic){
+      await launchImage(this.client,s,def,opts)
+      if(s.ending)return
+      if(!await probeImage(s,def,["baserow","moodle"].includes(s.project)?290:135))throw Error("Application unavailable")
+    }else await this.bootOriginal(s,machine,address,{command,port,check})
+    if(s.ending) return
+    s.state = "ready"
+    s.lastRefresh = this.clock()
+    console.log("Trial ready in",this.clock()-s.created,"ms")
+  }
+
+  async bootOriginal(s,machine,address,{command,port,check}){
     const run="( "+command+" ) > /tmp/arcade.log 2>&1 < /dev/null &"
     if(s.project==="immich"){
       const frame=await readFile(new URL("../deploy/daytona/immich/frame.cjs",import.meta.url))
@@ -90,19 +103,15 @@ export class Sessions {
       if(probe.exitCode===0) break
       if(attempt>= (s.project==="twenty" ? 24 : 8)) throw Error("Application unavailable")
     }
-    if(s.ending) return
-    s.state = "ready"
-    s.lastRefresh = this.clock()
-    console.log("Trial ready in",this.clock()-s.created,"ms")
   }
 
   touch(id) {
     const s = this.active
     if(s && s.id===id && !s.ending) {
       s.lastSeen = this.clock()
-      if(s.state === "ready" && s.lastSeen - s.lastRefresh >= minute) {
+      if(s.machine && s.lastSeen - s.lastRefresh >= minute) {
         s.lastRefresh = s.lastSeen
-        s.machine.refreshActivity().catch(() => { void this.end(id) })
+        Promise.all([s.machine,...(s.children||[])].map(vm=>vm.refreshActivity())).catch(()=>{void this.end(id)})
       }
     }
     return this.info(id)
@@ -116,11 +125,21 @@ export class Sessions {
         if(machine.name===s.name) s.machine = machine
       }
     }
-    if(s.machine) {
-      if(s.preview?.token) await s.machine.expireSignedPreviewUrl(projects[s.project].port, s.preview.token).catch(()=>{})
-      try { await s.machine.delete(60,true) }
-      catch(error) { if(error.statusCode !== 404) throw error }
+    if(s.preview?.token)await s.machine.expireSignedPreviewUrl(projects[s.project].port,s.preview.token).catch(()=>{})
+    const children=s.children||[]
+    if(s.childNames?.length>children.length){
+      const missing=s.childNames.slice(children.length)
+      for await(const vm of this.client.list({labels:trialConfig.labels})){
+        if(missing.includes(vm.name)) children.push(vm)
+      }
     }
+    const deletions=await Promise.allSettled([...children,s.machine].filter(Boolean).map(async vm=>{
+      try{await vm.delete(60,true)}
+      catch(error){if(error.statusCode!==404)throw error}
+    }))
+    const failure=deletions.find(r=>r.status==="rejected")
+    if(failure)throw failure.reason
+    delete s.login
     if(this.active === s) this.active = null
   }
 

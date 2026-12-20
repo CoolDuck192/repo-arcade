@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 import {spawnSync} from "node:child_process"
 import {plan,profiles} from "../deploy/catalog/plan.mjs"
-import {projects} from "../pilot/config.mjs"
+import releases from "../deploy/catalog/releases.json" with {type:"json"}
+import commands from "../deploy/catalog/entrypoints.json" with {type:"json"}
 import {estimate} from "./expansion-budget.mjs"
 const known=new Set()
 const sources=new Set()
@@ -11,7 +12,9 @@ const origins=["github.com","codeberg.org","gitlab.com","ganigeorgiev.com"]
 const pattern=/^[0-9a-z.-]+\/[0-9a-z._/-]+@sha256:[0-9a-f]{64}$/
 for(const p of profiles){
   assert.match(p.id,/^[a-z0-9-]+$/)
-  assert.ok(!Object.hasOwn(projects,p.id)&&!p.launch&&!p.pilot&&!known.has(p.id),p.id)
+  assert.ok(!p.launch&&!p.pilot&&!known.has(p.id),p.id)
+  assert.ok(["ready","isolated","startup","browser","terms","build"].includes(releases[p.id]),p.id)
+  assert.ok(Array.isArray(commands[p.id])&&commands[p.id].length>0,p.id)
   known.add(p.id)
   const repo=p.host+"/"+p.repository
   assert.ok(!sources.has(repo)&&origins.includes(p.host),p.id)
@@ -40,6 +43,7 @@ for(const p of profiles){
   assert.equal(result.status,0,p.id+" "+(result.stderr||result.error))
 }
 assert.equal(known.size,134)
+assert.equal(Object.keys(releases).length,known.size)
 assert.equal(pinned,130)
 assert.equal(known.has("immich")||known.has("twenty"),false)
 const ten=profiles.filter(p=>p.firstBatch)
@@ -59,4 +63,5 @@ for(const path of ["docs/expansion.md","docs/expansion.html"]){
  const report=readFileSync(path,"utf8")
  assert.ok(!report.includes("{{")&&!report.includes("/*MODEL*/"))
 }
-console.log("134 isolated draft configurations validated, 130 pinned images, 4 build plans, 0 live registrations. Budget checks passed.")
+const enabled=Object.values(releases).filter(status=>["ready","isolated"].includes(status))
+console.log("134 configurations validated, 130 pinned images, 4 build plans,",enabled.length,"trial registrations. Budget checks passed.")

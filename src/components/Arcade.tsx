@@ -4,7 +4,8 @@ import {
   CodeXml, Command, FolderOpen, Grid2x2, List, Monitor, Pause, Play, Search,
   Shuffle, Terminal, X,
 } from "lucide-react"
-import { matchProjects, parseCommand, themes, type Project, type Theme } from "../lib/catalog"
+import { matchProjects, parseCommand, themes, forge, repository, source, pageSize, type Project, type Theme } from "../lib/catalog"
+import {ProjectArt} from "./ProjectArt"
 
 const examples = [
   ["explore", "Show all projects"],
@@ -28,6 +29,8 @@ export default function Arcade({projects, computer, children}: Props) {
   const [category, setCategory] = useState("All")
   const [saved, setSaved] = useState<string[]>([])
   const [favorites, setFavorites] = useState(false)
+  const [trials, setTrials] = useState(false)
+  const [limit,setLimit] = useState(pageSize)
   const [list, setList] = useState(false)
   const [message, setMessage] = useState("")
   const [preview, setPreview] = useState<Project>()
@@ -39,13 +42,16 @@ export default function Arcade({projects, computer, children}: Props) {
   const categories = ["All", ...new Set(projects.map(p => p.category))]
   const filter = parseCommand(query)
   const needle = ["search","run"].includes(filter.action) ? filter.value : ""
-  const visible = matchProjects(projects,needle).filter(p =>
+  const available = projects.filter(p=>p.pilot||p.launch)
+  const visible = matchProjects(trials?available:projects,needle).filter(p =>
     (!favorites || saved.includes(p.id)) && (category === "All" || p.category === category))
+  useEffect(()=>setLimit(pageSize),[category,needle,favorites,trials])
 
   function start(showSaved = false) {
     setQuery("")
     setCategory("All")
     setFavorites(showSaved)
+    setTrials(false)
     setMessage("")
   }
 
@@ -99,7 +105,7 @@ export default function Arcade({projects, computer, children}: Props) {
       setMessage("There are no builds to pick from yet.")
       return
     }
-    const pool = projects.length > 1 ? projects.filter(p => p.id !== preview?.id) : projects
+    const pool = available.length > 1 ? available.filter(p => p.id !== preview?.id) : available.length ? available : projects
     showDetails(pool[Math.floor(Math.random() * pool.length)])
   }
 
@@ -184,8 +190,8 @@ export default function Arcade({projects, computer, children}: Props) {
 
   function actions(p: Project, inDialog = false) {
     return <div className="actions flex items-center">
-      <a className="source" target="_blank" rel="noopener noreferrer" href={"https://github.com/" + p.repository + "/tree/" + p.revision}
-        aria-label={"View " + p.name + " source on GitHub"}><CodeXml size={17}/> Source</a>
+      <a className="source" target="_blank" rel="noopener noreferrer" href={source(p)}
+        aria-label={"View " + p.name + " source on " + forge(p)}><CodeXml size={17}/> Source</a>
       {p.launch ? <a className="run" target="_blank" rel="noopener noreferrer" href={p.launch}
         aria-label={"Run " + p.name + " in a new tab"}><Play size={14} fill="currentColor"/> Run</a>
         : !inDialog && <button className="run" onClick={() => showDetails(p)}>Details <ChevronRight size={15}/></button>}
@@ -229,7 +235,7 @@ export default function Arcade({projects, computer, children}: Props) {
         <div className="wrap hero-inner">
           <div className="intro">
             {children}
-            <p>Try open-source projects right in your browser.</p>
+            <p>Try self-hosted projects right in your browser.</p>
             <form role="search" onSubmit={e => { e.preventDefault(); execute() }}>
               <ChevronRight strokeWidth={3} aria-hidden="true"/>
               <input type="text" ref={search} value={query} spellCheck={false} autoCorrect="off" autoComplete="off"
@@ -245,7 +251,10 @@ export default function Arcade({projects, computer, children}: Props) {
       <section className="wrap catalog" aria-label={favorites ? "Saved projects" : "Explore projects"}>
         <div className="toolbar flex items-center justify-between">
           <h2 className="flex items-center gap-3"><Terminal size={21}/>{favorites ? "Saved projects" : needle ? "Search results" : "All projects"} <small aria-live="polite">{visible.length}</small></h2>
-          {projects.length > 0 && <div className="flex items-center gap-3">
+          {projects.length > 0 && <div className="flex items-center gap-3 flex-wrap">
+            <button className="trial-filter" aria-pressed={trials} onClick={()=>setTrials(!trials)}>
+              <Play size={13} fill="currentColor"/> Trials only <span>{available.length}</span>
+            </button>
             {categories.length > 2 && <select aria-label="Category" value={category} onChange={e => setCategory(e.target.value)}>
               {categories.map(c => <option key={c} value={c}>{c === "All" ? "All categories" : c}</option>)}
             </select>}
@@ -258,13 +267,13 @@ export default function Arcade({projects, computer, children}: Props) {
         </div>
         {message && <p className="message" role="status">{message}</p>}
         {visible.length ? <div className={list ? "cards rows" : "cards"}>
-          {visible.map(p => <article key={p.id}>
+          {visible.slice(0,limit).map(p => <article key={p.id}>
             <button className="cover" onClick={() => showDetails(p)} aria-label={"About " + p.name}>
-              {p.cover ? <img src={p.cover} alt=""/> : <span aria-hidden="true">[ {p.id} ]</span>}
+              {p.cover ? <img src={p.cover} alt=""/> : <ProjectArt project={p}/>}
             </button>
             {bookmark(p)}
             <div className="body">
-              <div className="meta">{p.category} <span> / </span> {p.language}</div>
+              <div className="meta">{p.category} <span> / </span> {p.language} {p.pending&&<em>Pending</em>}</div>
               <h3><button onClick={() => showDetails(p)}>{p.name}<ArrowUpRight size={17}/></button></h3>
               <p>{p.summary}</p>
               {actions(p)}
@@ -275,6 +284,10 @@ export default function Arcade({projects, computer, children}: Props) {
           <h3>{favorites && !saved.length ? "No saved projects" : needle || favorites || category !== "All" ? "No matching projects" : "No builds yet"}</h3>
           <p>{favorites && !saved.length ? "Use the bookmark on a project to save it here." : needle || favorites || category !== "All" ? "Clear the filters to see all available projects." : "Projects will appear here when their builds are ready."}</p>
           {(favorites || needle || category !== "All") && <button className="run" onClick={()=>start()}><FolderOpen size={16}/> Explore all</button>}
+        </div>}
+        {visible.length>limit && <div className="more">
+          <button className="trial-filter" onClick={()=>setLimit(limit+pageSize)}>Show {Math.min(pageSize,visible.length-limit)} more <ChevronDown size={16}/></button>
+          <span>{limit} / {visible.length}</span>
         </div>}
       </section>
     </main>
@@ -299,14 +312,14 @@ export default function Arcade({projects, computer, children}: Props) {
         <p>{preview.summary}</p>
         {preview.tip && <p>{preview.tip}</p>}
         <div className="repo-line">
-          <a href={"https://github.com/" + preview.repository} target="_blank" rel="noopener noreferrer"
-            aria-label={"Open " + preview.repository + " on GitHub in a new tab"}>
-            <span>github.com/{preview.repository}</span><ArrowUpRight size={15} aria-hidden="true"/>
+          <a href={repository(preview)} target="_blank" rel="noopener noreferrer"
+            aria-label={"Open " + preview.repository + " on "+forge(preview)+" in a new tab"}>
+            <span>{preview.host||"github.com"}/{preview.repository}</span><ArrowUpRight size={15} aria-hidden="true"/>
           </a>
-          <code>@ {preview.revision.slice(0,7)}</code>
+          <code>{preview.revision.length===64?"sha256 ":"@ "}{preview.revision.slice(0,7)}</code>
         </div>
         {pilotNote ? <p className="pending" role="status">{pilotNote}</p> :
-          !preview.launch && <p className="pending">Built locally · Deployment pending</p>}
+          !preview.launch && <p className="pending">{preview.pending||"Deployment pending"}</p>}
         <div className="detail-actions flex items-center gap-3">{bookmark(preview)}{actions(preview,true)}</div>
       </div>}
     </dialog>

@@ -73,7 +73,7 @@ export function createApp(client, {origin, invite, budget=3, local=false,
     const project=sessions.active?.project
     const s=authorized(req,project)
     if(!s||!projects[project]?.native||s.id!==req.body.id) return res.sendStatus(403)
-    res.json({url:new URL(projects[project].path||"/",s.preview.url).href})
+    res.json({url:new URL(projects[project].path||"/",s.preview.url).href,login:s.login})
   })
   app.post("/api/end",(req,res)=>{
     void sessions.end(req.body.id)
@@ -117,8 +117,10 @@ export function createApp(client, {origin, invite, budget=3, local=false,
   app.get("/trial-config",(req,res)=>{
     const project=req.query.project ?? "gnm"
     if(typeof project!=="string" || !Object.hasOwn(projects,project)) return res.sendStatus(404)
+    const {profile,detached}=projects[project]
     res.set({"Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}).json({
       project,invite:Boolean(invite),configured:available(project),
+      ...(profile?{meta:{name:profile.name,repo:profile.repository,host:profile.host,intro:profile.summary,detached}}:{}),
       ...(project==="voicestudio"?{speech:Boolean(elevenKey),takeLimit,textLimit,sampleLimit}:{})
     })
   })
