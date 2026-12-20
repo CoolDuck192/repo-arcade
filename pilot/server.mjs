@@ -10,7 +10,7 @@ const enabled=[]
 if(configured){
   const probe = new Daytona({requestTimeoutMs:15000})
   const required=Object.entries(projects).map(([id,def])=>[id,
-    def.dynamic?companions(def.profile).map(c=>c.snapshot):[def.snapshot]])
+    def.dynamic?[def.namedImage,...companions(def.profile).map(c=>c.snapshot)].filter(Boolean):[def.snapshot]])
   const snapshots=new Set()
   await Promise.all([...new Set(required.flatMap(([,names])=>names))].map(async name=>{
     try{
@@ -27,11 +27,11 @@ const {app,sessions} = createApp(client,{origin,invite:process.env.ARCADE_INVITE
   budget:Number(process.env.ARCADE_TRIAL_LIMIT || 20)})
 const timer = setInterval(()=>sessions.tick(),10_000)
 const server = app.listen(Number(process.env.PORT || 10000),"0.0.0.0")
-if(enabled.includes("hedgedoc") && shouldVerify(process.env)){
+if(enabled.includes("fider") && shouldVerify(process.env)){
   server.once("listening",async()=>{
-    console.log("HedgeDoc release check started")
-    const result=await verifyRelease(server,sessions,origin,process.env.ARCADE_INVITE,"hedgedoc").catch(()=>"failed")
-    console.log("HedgeDoc release check",result)
+    console.log("Fider release check started")
+    const result=await verifyRelease(server,sessions,origin,process.env.ARCADE_INVITE,"fider").catch(()=>"failed")
+    console.log("Fider release check",result)
   })
 }
 async function close() {

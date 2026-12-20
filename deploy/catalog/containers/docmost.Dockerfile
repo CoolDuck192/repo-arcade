@@ -1,7 +1,8 @@
-FROM docker.io/library/busybox@sha256:8e1583798af916163dec33ee7e85cbec10935e789245ae6a119fe944ad6457e3 AS shell
-FROM docker.io/docmost/docmost@sha256:57a95c86f2a3f5261bc041ac91e650b2efa7a37315b2ed61dea90c15406697c0
+FROM docker.io/docmost/docmost@sha256:57a95c86f2a3f5261bc041ac91e650b2efa7a37315b2ed61dea90c15406697c0 AS app
+FROM docker.io/library/node@sha256:b44e0a7ec392495ac86efbc9de372f1924e45c4921257ff8692af039930cd2bb
+COPY --from=app /app /app
+WORKDIR /app/apps/server
+ENV NODE_ENV=production
 USER 0:0
-COPY --from=shell /bin/busybox /bin/busybox
-RUN ["/bin/busybox","--install","-s","/bin"]
-RUN mkdir -p /etc /tmp /root && chmod 1777 /tmp && (grep -q ^root: /etc/passwd || echo root:x:0:0:root:/root:/bin/sh >> /etc/passwd)
-ENTRYPOINT ["/bin/sleep","infinity"]
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql redis-server && rm -rf /var/lib/apt/lists/*
+ENTRYPOINT ["sleep","infinity"]

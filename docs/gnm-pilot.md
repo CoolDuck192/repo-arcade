@@ -26,7 +26,7 @@ Save and deploy. The launcher checks access to the configured snapshot on startu
 
 Ordinary deploys and health checks do not start a sandbox. An operator can verify a specific launcher revision on Render by setting `ARCADE_VERIFY_RELEASE` to the full Git SHA, an `@` and a Unix timestamp in milliseconds up to 180 seconds ahead. This is a short window to start the check. Set the variable back to `off` after the deployment starts. A service restart within the window with the flag still enabled can start another check. Run checks with no other trials in progress.
 
-The current check uses one billable HedgeDoc trial with a linked database. It calls the invite, status, open and end routes over the internal loopback interface and verifies the signed editor response. Look for `HedgeDoc release check` in the Render app log and confirm both machines are deleted in Daytona. Keep all credentials out of the release flag.
+The current check uses one billable Fider trial with a local database. It calls the invite, status, open and end routes over the internal loopback interface and verifies the signed application response. Look for `Fider release check` in the Render app log and confirm the sandbox is deleted in Daytona. Keep all credentials out of the release flag.
 
 ## Rebuild and verify
 

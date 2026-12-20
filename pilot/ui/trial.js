@@ -7,6 +7,11 @@ let appWindow
 const project=location.pathname.split("/")[2]
 const config=await fetch("/trial-config?project="+encodeURIComponent(project)).then(r=>r.json()).catch(()=>({}))
 const guides={
+  fider:"Use a fictional email. To read the temporary confirmation message, open /mail/ in the same app tab. Outbound mail is disabled.",
+  flarum:"Choose Sign Up to try the forum or use the default flarum username and flarum password.",
+  freescout:"Use the temporary administrator login shown in this tab. Outgoing mail is disabled.",
+  pydio:"Explore the installation wizard with the temporary MySQL details shown here. The trial is limited to setup.",
+  forgejo:"Choose SQLite3 in the setup form. Leave external integrations off and create a temporary administrator.",
   gitea:"Choose SQLite3 in the setup form. Leave optional integrations off and create a temporary administrator.",
   freshrss:"Select SQLite and create a temporary reader account. External feeds cannot be fetched in this trial.",
   mediawiki:"Select the setup link and use SQLite. The installer can generate a configuration file. Uploading server files is disabled.",
@@ -29,7 +34,7 @@ const guides={
   "wiki-js":"Use only fictional details in setup. This workspace is discarded when the trial ends.",
   "rocket-chat":"Set up a temporary admin account. External registration and cloud services are unavailable.",
   opengym:"Create a disposable profile. Avoid saving a permanent passkey on this temporary domain.",
-  wallabag:"Use the Register link to create a throwaway user. Remote sites are unreachable from the sandbox.",
+  wallabag:"Use the Register link to create a throwaway user. Remote sites are unavailable from the sandbox.",
   "code-server":"Use the temporary password shown here after opening the editor. Try creating a local file and editing it.",
   gotify:"The temporary login is shown here after you open the app.",
   "open-webui":"Explore the interface and settings. No language model or external AI provider is connected.",

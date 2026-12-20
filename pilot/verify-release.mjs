@@ -40,25 +40,35 @@ export async function verifyRelease(server,sessions,origin,invite,project="gnm")
     }
     if(state!=="ready") throw Error("Session unavailable")
     phase="viewer"
-    if(project==="hedgedoc"){
+    if(project==="hedgedoc"||project==="fider"){
       const {data:link}=await post("open",{},cookie)
-      const response=await fetch(link.url,{signal:AbortSignal.timeout(12000),redirect:"error",
-        headers:{"X-Daytona-Skip-Preview-Warning":"true"}})
-      if(!response.ok||!/HedgeDoc/i.test(await response.text()))throw Error("Missing editor")
-      result="passed private editor"
+      let url=new URL(link.url)
+      for(let n=0;n<5;n++){
+        const response=await fetch(url,{signal:AbortSignal.timeout(12000),redirect:"manual",
+          headers:{"X-Daytona-Skip-Preview-Warning":"true"}})
+        if(response.ok&&(await response.text()).toLowerCase().includes(project)){
+          result="passed private app"
+          break
+        }
+        const next=response.headers.get("location")
+        await response.body?.cancel().catch(()=>{})
+        if(!next||new URL(next,url).origin!==url.origin)throw Error("Unexpected preview")
+        url=new URL(next,url)
+      }
+      if(!result)throw Error("Missing preview")
     }else{
-    const get=async path=>{
-      const response=await fetch(base+path,{redirect:"error",headers:{cookie},signal:AbortSignal.timeout(30000)})
-      if(!response.ok) throw Error("Proxy failed")
-      return response
-    }
-    if(!(await (await get("/play")).text()).includes("GNM Head")) throw Error("Missing viewer")
-    phase="expression"
-    const mesh=Buffer.from(await (await get("/mesh?expression=HAPPY&seed=42&intensity=0.85")).arrayBuffer())
-    // The GNM adapter emits a vertex count and a triangle count, both composed of 3 x 32-bit values.
-    const vertices=mesh.readUInt32LE(0), triangles=mesh.readUInt32LE(4)
-    if(!vertices || !triangles || mesh.length!==8+(vertices+triangles)*12) throw Error("Incomplete mesh")
-    result="passed "+vertices+" vertices "+triangles+" triangles"
+      const get=async path=>{
+        const response=await fetch(base+path,{redirect:"error",headers:{cookie},signal:AbortSignal.timeout(30000)})
+        if(!response.ok) throw Error("Proxy failed")
+        return response
+      }
+      if(!(await (await get("/play")).text()).includes("GNM Head")) throw Error("Missing viewer")
+      phase="expression"
+      const mesh=Buffer.from(await (await get("/mesh?expression=HAPPY&seed=42&intensity=0.85")).arrayBuffer())
+      // The GNM adapter emits a vertex count and a triangle count, both composed of 3 x 32-bit values.
+      const vertices=mesh.readUInt32LE(0), triangles=mesh.readUInt32LE(4)
+      if(!vertices || !triangles || mesh.length!==8+(vertices+triangles)*12) throw Error("Incomplete mesh")
+      result="passed "+vertices+" vertices "+triangles+" triangles"
     }
   } catch {
     result="failed at "+phase

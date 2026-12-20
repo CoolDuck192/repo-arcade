@@ -16,7 +16,8 @@ test("every public trial maps to a pinned image or local build and a known comma
     assert.equal(Object.hasOwn(projects,p.id),enabled,p.id)
     if(!enabled)continue
     const def=definition(p.id)
-    const {image,resources}=imageRequest(def)
+    const {image,resources,snapshot}=imageRequest(def)
+    if(snapshot){assert.equal(snapshot,def.namedImage);continue}
     assert.ok(image&&def.port>0&&def.port<65536&&resources.memory>=2&&resources.cpu>=1,p.id)
     if(typeof image==="string")assert.match(image,/@sha256:[0-9a-f]{64}$/)
     assert.ok(commands[p.id]?.length,p.id)

@@ -1,3 +1,4 @@
+FROM docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424 AS proxy
 FROM docker.io/library/composer@sha256:87eb088fe4f5fdd68c9774105352631ec6f822400ef2569dbc47fd8c52441416 AS composer
 FROM docker.io/library/php@sha256:f09435151844f537f1a1effbd2168fa455c16e1033fa7699871d917915cb28c8
 ARG APP=moodle
@@ -18,3 +19,4 @@ RUN composer install --no-interaction --no-dev --prefer-dist --no-plugins --no-s
 USER root
 EXPOSE 80
 CMD ["apache2-foreground"]
+COPY --from=proxy /usr/bin/caddy /usr/local/bin/arcade-caddy
