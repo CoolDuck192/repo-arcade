@@ -6,11 +6,13 @@ test("browse, narrow, save and restore projects",async({page})=>{
   const errors:string[] = []
   page.on("pageerror",err=>errors.push(err.message))
   await page.goto("/")
+  await page.waitForSelector("astro-island:not([ssr])")
   await expect(page.getByRole("article")).toHaveCount(projects.length)
   await page.getByLabel("Category").selectOption({label:"Audio"})
   await expect(page.getByRole("article")).toHaveCount(projects.filter(p=>p.category==="Audio").length)
   await page.getByRole("button",{name:"Save VoiceStudio",exact:true}).click()
   await page.reload()
+  await page.waitForSelector("astro-island:not([ssr])")
   await page.getByRole("button",{name:/Saved/}).click()
   await expect(page.getByRole("article")).toHaveCount(1)
   await page.getByRole("button",{name:"List view"}).click()
@@ -107,6 +109,7 @@ for(const width of [320,390,768,1024,1440]){
   test("layout at "+width,async({page})=>{
     await page.setViewportSize({width,height:850})
     await page.goto("/")
+    await page.waitForSelector("astro-island:not([ssr])")
     await page.evaluate(()=>document.fonts.ready)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     expect(await page.locator("article img").evaluateAll(els=>els.every(e=>(e as HTMLImageElement).naturalWidth>0))).toBe(true)
@@ -116,6 +119,9 @@ for(const width of [320,390,768,1024,1440]){
     await page.getByRole("button",{name:"About GNM Head"}).click()
     await expect(page.getByRole("dialog")).toContainText("Google".toLowerCase())
     await expect(page.getByRole("dialog").getByRole("link",{name:/Open google\/GNM/})).toBeVisible()
+    if(process.env.ARCADE_TEST_URL && width===1440) {
+      await expect(page.getByRole("dialog").getByRole("status")).toHaveText(/Activation pending|Invite required/,{timeout:65000})
+    }
     expect(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
     if(process.env.CAPTURE==="yes" && width===390) await page.screenshot({path:"/tmp/arcade-details.png"})
   })
