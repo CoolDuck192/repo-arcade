@@ -1,12 +1,12 @@
 # Disposable app trials
 
-The [Render launcher](https://repo-arcade-play.onrender.com/) shares one invite, one active trial and one launch budget across the four projects. See the [GNM setup](gnm-pilot.md) for the common controls. Configure secrets only on [repo-arcade-play](https://dashboard.render.com/web/srv-dcjitvt6e07s73d55gng/env). Do not enter them in the catalog, GitHub, a trial window or an image build.
+The [Render launcher](https://repo-arcade-play.onrender.com/) shares one active trial and one launch budget across all projects. No invite is needed. See the [GNM setup](gnm-pilot.md) for the common controls. Configure secrets only in the launcher's environment on Render. Do not enter them in the catalog, GitHub, a trial window or an image build.
 
-Each of the three additional trials uses 2 CPUs, 4 GiB memory and a 10 GiB disk in the US. Trial containers have no outbound network access. Their private snapshots remain stored between launches and may incur storage costs. Keep one launcher instance. Each process defaults to three starts in total, with a 30-minute deadline per trial and automatic cleanup after three minutes without a heartbeat. Restarting the process resets its budget. Provider limits are important.
+Each of the three additional trials uses 2 CPUs, 4 GiB memory and a 10 GiB disk in the US. Trial containers have no outbound network access. Their private snapshots remain stored between launches and may incur storage costs. Keep one launcher instance. The launcher allows 100 starts in any 24 hours by default, gives each trial 10 minutes from the moment the app is ready, and cleans up after three minutes without a heartbeat. Restarting the process resets the count. Provider limits are important.
 
 ## VoiceStudio
 
-[Start VoiceStudio](https://repo-arcade-play.onrender.com/try/voicestudio) with the shared invite. The dedicated trial runs the upstream CPU server and exposes its normalization, gallery upload and gallery playback features. It avoids installing weights and accepting model terms. The chime is synthesized locally without an external service. Select a peak level, process a sample and use the gallery player or Download WAV. Ending a trial clears the gallery. Files you download stay on your device.
+[Start VoiceStudio](https://repo-arcade-play.onrender.com/try/voicestudio). The dedicated trial runs the upstream CPU server and exposes its normalization, gallery upload and gallery playback features. It avoids installing weights and accepting model terms. The chime is synthesized locally without an external service. Select a peak level, process a sample and use the gallery player or Download WAV. Ending a trial clears the gallery. Files you download stay on your device.
 
 To turn on speech, create a dedicated [ElevenLabs key](https://elevenlabs.io/app/settings/api-keys) with Text to Speech access and a low credit limit. Set `ELEVENLABS_API_KEY` on the launcher and choose Save and deploy. This is optional. An empty value keeps the chime available. A nonempty value displays the speech controls without a billable probe. A successful speech generation is required to confirm the key works.
 

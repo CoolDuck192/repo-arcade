@@ -1,12 +1,13 @@
 import { randomUUID,randomBytes } from "node:crypto"
 import {readFile} from "node:fs/promises"
-import { idleMinutes, ttlMinutes, trialConfig, projects } from "./config.mjs"
+import { idleMinutes, testMinutes, startMinutes, trialConfig, projects } from "./config.mjs"
 import {imageRequest,isolation,launchImage,probeImage} from "./images.mjs"
 import {startArgus} from "./argus.mjs"
 import {uploadWeb4} from "./web4.mjs"
 import {prepareExtra,containerRequest} from "./extras.mjs"
 
 const minute = 60_000
+const day = 24*60*minute
 const coldLimit = 440_000
 
 function environment(s, address) {
@@ -26,28 +27,37 @@ function environment(s, address) {
 // One process, one simultaneous trial. All session identifiers are random bearer capabilities.
 // Daytona enforces deletion even when this process restarts or the browser disappears.
 export class Sessions {
-  constructor(client, {budget, clock = Date.now}) {
+  constructor(client, {budget, clock = Date.now, limits = {}}) {
     this.client = client
     this.clock = clock
-    this.remaining = budget
+    this.budget = budget
+    this.starts = []
     this.active = null
+    this.idle = (limits.idleMinutes ?? idleMinutes)*minute
+    this.test = (limits.testMinutes ?? testMinutes)*minute
+    this.startup = (limits.startMinutes ?? startMinutes)*minute
   }
 
+  // The countdown belongs to the test itself. While a machine starts, report how long the visitor has waited.
   info(id) {
     const s = this.active
     if(!s || s.id !== id) return {state:"ended"}
     if(s.ending) return {state:"ending"}
-    return {state:s.state, seconds:Math.max(0,Math.ceil((s.deadline - this.clock())/1000))}
+    const now = this.clock()
+    if(s.state !== "ready") return {state:s.state, waited:Math.max(0,Math.floor((now - s.created)/1000))}
+    return {state:s.state, seconds:Math.max(0,Math.ceil((s.deadline - now)/1000))}
   }
 
   start(id,project="gnm") {
     if(!Object.hasOwn(projects,project)) return {state:"failed"}
     if(this.active) return this.active.id===id && this.active.project===project ? this.info(id) : {state:"busy"}
-    if(this.remaining < 1) return {state:"limit"}
     const now = this.clock()
-    this.remaining--
+    // The launch budget covers the last 24 hours, so a public launcher recovers by itself.
+    this.starts = this.starts.filter(time => now - time < day)
+    if(this.starts.length >= this.budget) return {state:"limit"}
+    this.starts.push(now)
     const s = {id, project, abort:new AbortController(), takes:0, name:"repo-arcade-"+project+"-" + randomUUID().replaceAll("-","").slice(0,24), state:"preparing",
-      lastSeen:now, created:now, deadline:now + ttlMinutes*minute, lastRefresh:now}
+      lastSeen:now, created:now, deadline:now + this.startup + this.test, lastRefresh:now}
     this.active = s
     s.job = this.boot(s).catch(error => {
       console.warn("Trial startup failed",error.statusCode || error.name)
@@ -58,11 +68,25 @@ export class Sessions {
     return this.info(id)
   }
 
-  async boot(s) {
-    const existing = this.client.list({labels:trialConfig.labels})
-    for await (const machine of existing) {
-      if(!["destroyed","destroying"].includes(machine.state)) throw Error("Previous trial still present")
+  // With one launcher and one trial at a time, a labelled machine that no session owns is a leftover
+  // from a crash, a restart or a failed deletion. Delete it instead of waiting for the provider's deadline.
+  async sweep() {
+    if(this.active?.machine || this.active?.requested) return 0
+    const leftovers = []
+    for await (const machine of this.client.list({labels:trialConfig.labels})) {
+      if(!["destroyed","destroying"].includes(machine.state)) leftovers.push(machine)
     }
+    const results = await Promise.allSettled(leftovers.map(async vm => {
+      try{await vm.delete(60,true)}
+      catch(error){if(error.statusCode!==404)throw error}
+    }))
+    if(results.some(r => r.status==="rejected")) throw Error("Previous trial still present")
+    return leftovers.length
+  }
+
+  async boot(s) {
+    const removed = await this.sweep()
+    if(removed) console.warn("Removed leftover trial machines:",removed)
     if(s.ending) return
     s.requested = true
     const def=projects[s.project]
@@ -81,9 +105,27 @@ export class Sessions {
     if(def.desktop) await startArgus(s)
     else await this.bootWeb(s,machine,def,opts)
     if(s.ending) return
+    // The ten minutes start here. A slow start never eats into the test.
+    const now = this.clock()
+    s.deadline = Math.min(s.deadline, now + this.test)
     s.state = "ready"
-    s.lastRefresh = this.clock()
-    console.log("Trial ready in",this.clock()-s.created,"ms")
+    s.lastRefresh = now
+    this.tighten(s,now)
+    console.log("Trial ready in",now-s.created,"ms")
+  }
+
+  // Move the provider's deadline to one minute after ours, so the machines are destroyed on time
+  // even if this process is gone. Only ever shorten it. Our own deadline does not depend on this call.
+  tighten(s,now) {
+    const minutes = Math.ceil((s.deadline - now)/minute) + 1
+    for(const vm of [s.machine,...(s.children||[])]) {
+      if(typeof vm?.setTtl !== "function") continue
+      const left = (Date.parse(vm.autoDestroyAt) - now)/minute
+      if(Number.isFinite(left) && minutes >= left) continue
+      Promise.resolve().then(() => vm.setTtl(minutes)).catch(error => {
+        console.warn("Provider deadline unchanged",error?.statusCode || error?.name)
+      })
+    }
   }
 
   async bootWeb(s,machine,def,opts) {
@@ -181,7 +223,7 @@ export class Sessions {
     const s=this.active
     if(!s) return
     const now = this.clock()
-    if(s.ending || now>=s.deadline || now-s.lastSeen>=idleMinutes*minute ||
+    if(s.ending || now>=s.deadline || now-s.lastSeen>=this.idle ||
         (s.state!=="ready" && now-s.created>coldLimit)) return this.end(s.id)
   }
 }

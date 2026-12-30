@@ -2,7 +2,7 @@
 
 December 20, 2026. The 134 additions were launched in private US Daytona containers using the launcher image and startup code. Chrome opened the application URL and counted visible controls on the initial page. Each row records a successful attempt with HTTP 200, at least one control and cleanup. Timings include setup, page inspection and cleanup. They are single observations and can change with image caching and migrations.
 
-These checks cover the first interactive screen, which can be a login form, installation wizard or workspace. They do not establish that sign-in, workflows, provider integrations, mail, AI, uploads or every action works. Use sample data. For the 20 apps marked **Launcher**, return to the launcher and end the session explicitly because the browser isolates the app tab. For **Either**, the launcher also monitors the app tab for closure. All sessions have a 30-minute deadline.
+These checks cover the first interactive screen, which can be a login form, installation wizard or workspace. They do not establish that sign-in, workflows, provider integrations, mail, AI, uploads or every action works. Use sample data. For the 20 apps marked **Launcher**, return to the launcher and end the session explicitly because the browser isolates the app tab. For **Either**, the launcher also monitors the app tab for closure. All sessions end 10 minutes after the app is ready.
 
 | App | First screen controls | Test seconds | Close from |
 | --- | ---: | ---: | --- |

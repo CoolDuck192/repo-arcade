@@ -25,13 +25,13 @@ The two groups receive the same total number of visits. These are additional ses
 
 ## Operational limits
 
-The current invite-only service accepts one simultaneous trial and defaults to 20 starts per process. The traffic scenarios model a future rollout. Reaching them requires deliberate changes to quotas. At 1,000 sessions of 15 minutes the average is 0.34 concurrent sessions. At 10,000 it is 3.42. Four slots would be the mathematical minimum even with perfectly even traffic. Real demand peaks require more. Before expanding, add durable quotas, a concurrency limit, cross-instance locking and a cost cutoff. Their costs depend on the implementation.
+The current service is open to everyone, accepts one simultaneous trial and defaults to 100 starts in 24 hours. The traffic scenarios model a future rollout. Reaching them requires deliberate changes to quotas. At 1,000 sessions of 15 minutes the average is 0.34 concurrent sessions. At 10,000 it is 3.42. Four slots would be the mathematical minimum even with perfectly even traffic. Real demand peaks require more. Before expanding, add durable quotas, a concurrency limit, cross-instance locking and a cost cutoff. Their costs depend on the implementation.
 
 ## Proposed first ten
 
 {{pilot}}.
 
-These have comparatively small resource requirements. Use fictional data and check first-run setup, an in-app action, session expiry and deletion individually. A public source link does not establish hosting permissions. {{license}} license records carry the manual review label. Recheck hosting terms before expanding beyond free, personal, noncommercial, invite-only use. No project moves from configuration to live trial automatically.
+These have comparatively small resource requirements. Use fictional data and check first-run setup, an in-app action, session expiry and deletion individually. A public source link does not establish hosting permissions. {{license}} license records carry the manual review label. The trials were reviewed for free, personal, noncommercial, invite-only use. Opening them to everyone is a change of use, so recheck the hosting terms of each project, starting with the ones that carry the manual review label. No project moves from configuration to live trial automatically.
 
 ## Configuration status
 

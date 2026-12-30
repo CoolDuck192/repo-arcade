@@ -1,8 +1,7 @@
 import express from "express"
-import { createHash, timingSafeEqual } from "node:crypto"
 import { fileURLToPath } from "node:url"
 import { Sessions } from "./sessions.mjs"
-import { projects } from "./config.mjs"
+import { projects, testMinutes, startMinutes } from "./config.mjs"
 import { renderTake,takeLimit,textLimit,sampleLimit } from "./voice.mjs"
 import { desktopRequest } from "./argus.mjs"
 
@@ -10,25 +9,15 @@ const assets = fileURLToPath(new URL("./ui",import.meta.url))
 const site = fileURLToPath(new URL("../dist-pilot",import.meta.url))
 const files = new Set(["/play","/mesh","/expressions","/static/viewer.js",
   "/static/three.module.js","/static/three.core.js","/static/THREE-LICENSE"])
-function equal(a,b) {
-  return typeof a==="string" && Buffer.byteLength(a)===Buffer.byteLength(b) &&
-    timingSafeEqual(Buffer.from(a),Buffer.from(b))
-}
 
-function temporaryInviteMatches(code,record,now) {
-  if(typeof code!=="string" || code.length<24 || typeof record!=="string")return false
-  const match=/^([0-9]{13}):([a-f0-9]{64})$/.exec(record)
-  return Boolean(match && now<Number(match[1]) &&
-    equal(createHash("sha256").update(code).digest("hex"),match[2]))
-}
-
-export function createApp(client, {origin, invite, temporaryInvite, budget=3, local=false,
-  enabled=Object.keys(projects),elevenKey=""}) {
-  if(new URL(origin).origin !== origin) throw Error("Set the exact pilot origin")
-  if(!local && (!origin.startsWith("https://") || (client && (!invite || invite.length<24))))
-    throw Error("Set HTTPS origin and a private ARCADE_INVITE")
-  if(!Number.isSafeInteger(budget) || budget<1 || budget>20) throw Error("Invalid trial limit")
-  const sessions = new Sessions(client,{budget})
+// Trials are open to every visitor. What bounds the cost is one trial at a time, the ten-minute
+// test clock, the idle cleanup and the number of starts allowed in 24 hours.
+export function createApp(client, {origin, budget=100, local=false,
+  enabled=Object.keys(projects),elevenKey="",limits}) {
+  if(new URL(origin).origin !== origin) throw Error("Set the exact launcher origin")
+  if(!local && !origin.startsWith("https://")) throw Error("Set an HTTPS origin")
+  if(!Number.isSafeInteger(budget) || budget<1 || budget>1000) throw Error("Invalid trial limit")
+  const sessions = new Sessions(client,{budget,limits})
   const available=project=>Boolean(client)&&typeof project==="string"&&Object.hasOwn(projects,project)&&enabled.includes(project)
   const app = express()
   app.disable("x-powered-by")
@@ -56,13 +45,11 @@ export function createApp(client, {origin, invite, temporaryInvite, budget=3, lo
     attempts=attempts.filter(t=>now-t<60_000)
     if(attempts.length>=20) return res.sendStatus(429)
     attempts.push(now)
-    if(invite && !equal(req.body.invite,invite) &&
-        !temporaryInviteMatches(req.body.invite,temporaryInvite,now)) return res.sendStatus(403)
     const project=req.body.project ?? "gnm"
     if(!available(project)) return res.sendStatus(503)
     const result=sessions.start(req.body.id,project)
     if(["preparing","loading","ready"].includes(result.state)) {
-      res.cookie(cookieName,req.body.id,{...cookieOptions,maxAge:30*60_000})
+      res.cookie(cookieName,req.body.id,{...cookieOptions,maxAge:(startMinutes+testMinutes)*60_000})
     }
     res.json(result)
   })
@@ -133,7 +120,7 @@ export function createApp(client, {origin, invite, temporaryInvite, budget=3, lo
     if(typeof project!=="string" || !Object.hasOwn(projects,project)) return res.sendStatus(404)
     const {profile,detached}=projects[project]
     res.set({"Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}).json({
-      project,invite:Boolean(invite),configured:available(project),
+      project,configured:available(project),minutes:Math.round(sessions.test/60_000),
       ...(profile?{meta:{name:profile.name,repo:profile.repository,host:profile.host,intro:profile.summary,detached}}:{}),
       ...(project==="voicestudio"?{speech:Boolean(elevenKey),takeLimit,textLimit,sampleLimit}:{})
     })

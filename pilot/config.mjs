@@ -8,7 +8,12 @@ export const region = "us"
 export const directory = "/home/daytona/arcade"
 export const port = 8000
 export const idleMinutes = 3
-export const ttlMinutes = 30
+// A visitor gets ten minutes of testing, counted from the moment the app is ready.
+export const testMinutes = 10
+// Room for a cold start before the test clock begins. It must exceed the startup limit in sessions.mjs.
+export const startMinutes = 8
+// The provider's own deadline, counted from creation. It holds even if this launcher disappears.
+export const ttlMinutes = startMinutes + testMinutes
 export const projects = {
   ...extras,
   "proof-of-humanity":web4,

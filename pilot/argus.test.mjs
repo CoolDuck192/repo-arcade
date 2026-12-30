@@ -60,9 +60,9 @@ test("desktop input only accepts bounded pointer events and supported controls",
   assert.deepEqual(machine.calls,[["press","7",["ctrl"]],["click",639,0,"right",false,undefined,[]]])
 })
 
-test("the desktop requires an active Argus invite session, matching cookie, ID and origin",async t=>{
+test("the desktop requires an active Argus session, matching cookie, ID and origin",async t=>{
   const origin="https://example.invalid",id=randomBytes(32).toString("hex")
-  const {app,sessions}=createApp({},{origin,invite:randomBytes(32).toString("hex")})
+  const {app,sessions}=createApp({},{origin})
   const server=app.listen(0,"127.0.0.1")
   await new Promise(resolve=>server.once("listening",resolve))
   t.after(()=>server.close())

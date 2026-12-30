@@ -1,5 +1,5 @@
-// Invite-only gate for first launch. Each app keeps its own native sign-in.
-// The gate issues short-lived browser sessions. It never forwards the invite.
+// Access code gate for first launch. Each app keeps its own native sign-in.
+// The gate issues short-lived browser sessions. It never forwards the access code.
 package main
 
 import (
@@ -30,7 +30,7 @@ body{background:#0c0c15;color:#ecebf5;font:16px/1.6 monospace;max-width:390px;ma
 h1{color:#69f6ad;font-size:1.4em}p{color:#b6b5c8}input,button{box-sizing:border-box;font:inherit;width:100%;padding:.7em;border-radius:6px;border:1px solid #484762;margin-top:10px}
 input{background:#161627;color:white}button{color:#0d101b;background:#69f6ad;cursor:pointer;font-weight:bold}
 </style><h1>&gt; Repo Arcade_</h1><p>Private preview. This is a shared installation. Use sample data only.</p>
-<form action="/_arcade/login" method="post"><label>Invite code<input type="password" autocomplete="off" name="code" required maxlength="256"></label><button>Continue</button></form></html>`
+<form action="/_arcade/login" method="post"><label>Access code<input type="password" autocomplete="off" name="code" required maxlength="256"></label><button>Continue</button></form></html>`
 
 func gate(target *url.URL, secret string, ready func() bool, secure bool) http.Handler {
 	var lock sync.Mutex
@@ -63,7 +63,7 @@ func gate(target *url.URL, secret string, ready func() bool, secure bool) http.H
 		if r.URL.Path == "/_arcade/login" && r.Method == "POST" {
 			r.Body = http.MaxBytesReader(w, r.Body, 2048)
 			if r.ParseForm() != nil || len(secret) < 24 || subtle.ConstantTimeCompare([]byte(r.PostForm.Get("code")), []byte(secret)) != 1 {
-				http.Error(w, "Invite code rejected. Go back to try again.", 401)
+				http.Error(w, "Access code rejected. Go back to try again.", 401)
 				return
 			}
 			var raw [32]byte
@@ -167,7 +167,7 @@ func launch(args []string, extra []string, done chan<- error) *exec.Cmd {
 func main() {
 	app, secret, publicPort := required("APP_ID"), required("ARCADE_ACCESS"), required("PORT")
 	if len(secret) < 24 || len(os.Args) < 2 {
-		log.Fatal("Set a random invite of 24+ characters and a launch command")
+		log.Fatal("Set a random access code of 24+ characters and a launch command")
 	}
 	os.Unsetenv("ARCADE_ACCESS")
 	port, path := configure(app)

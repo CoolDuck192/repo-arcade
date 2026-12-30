@@ -87,7 +87,7 @@ const meta={
   guide:guides[project]||"Follow the first-run steps if prompted. Use a fictional address and a throwaway password. Any temporary login appears here after opening the app."}
 document.title=meta.name+" · Repo Arcade"
 get("name").textContent=meta.name
-get("slug").textContent="> "+meta.repo.toUpperCase()+" • PILOT"
+get("slug").textContent="> "+meta.repo.toUpperCase()+" • FREE TRIAL"
 if(meta.cover)get("cover").src="/covers/"+meta.cover+".svg"
 else get("cover").hidden=true
 get("intro").textContent=meta.intro
@@ -97,18 +97,25 @@ for(const link of document.querySelectorAll(".source")){
   link.textContent=host+"/"+meta.repo+" ↗"
 }
 panel.hidden=false
-if(meta.detached)get("cleanup").textContent="This app runs in an isolated tab. Return here and select End session to delete the sandbox, or close this launcher. The 30-minute limit still applies."
+const minutes=Number.isInteger(config.minutes)&&config.minutes>0?config.minutes:10
+get("minutes").textContent=minutes
+if(meta.detached)get("cleanup").textContent="This app runs in an isolated tab, so closing it cannot be noticed here. Return to this tab and select End session, or close this tab, to delete the sandbox. The "+minutes+"-minute limit still applies."
 
 async function post(method, value){
   const r=await fetch("/api/"+method, {method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify(value),signal:AbortSignal.timeout(12000)})
-  if(r.status===403) throw Error("Check your invite code and try again.")
+  if(r.status===429) throw Error("Many people are starting trials right now. Try again in a minute.")
+  if(r.status===403) throw Error("This page is out of date. Reload it and try again.")
   if(!r.ok) throw Error("The launcher is unavailable. Try again later.")
   return r.json()
 }
 function reset(message){
   clearTimeout(nextCheck)
   clearInterval(ticking)
+  // Forget the old clock. Otherwise a second session in this tab never starts its countdown,
+  // and with it the check that ends the session when the app tab closes.
+  ticking=null
+  deadline=null
   session=null
   studio.close()
   desktop.close()
@@ -132,22 +139,24 @@ function draw(){
   if(appWindow?.closed&&!meta.detached) return end("App tab closed. Your sandbox is being deleted.")
   const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000))
   timer.textContent=Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,"0")
-  if(!remaining) end("Time is up. Your session has ended.")
+  if(!remaining) end("Time is up. Your session has ended and its sandbox is being deleted. You can close the app tab.")
 }
 async function poll(id, first=false){
   if(pending===id) return
   pending=id
   try {
-    const data=await post(first?"start":"status",{id,project,invite:first?get("invite").value:undefined})
+    const data=await post(first?"start":"status",{id,project})
     if(session!==id) return
     if(["busy","limit","ending","ended","failed"].includes(data.state)){
-      reset(({busy:"Another trial is running. Try again shortly.",limit:"The pilot has reached its launch limit.",
+      reset(({busy:"Another trial is running. Only one runs at a time, so try again in a few minutes.",
+        limit:"Today\u2019s free trials are used up. Try again tomorrow.",
         failed:meta.name+" could not start.",ending:"The previous session is closing."})[data.state]||"Session ended. You can start a fresh trial.")
       return
     }
-    deadline=Date.now()+data.seconds*1000
-    if(!ticking) {draw(); ticking=setInterval(draw,1000)}
     if(data.state==="ready"){
+      // The countdown starts when the app is ready, not while the machine is starting.
+      deadline=Date.now()+data.seconds*1000
+      if(!ticking) {draw(); ticking=setInterval(draw,1000)}
       if(!panel.hidden) {
         panel.hidden=true
         if(project==="voicestudio") studio.open(id,config)
@@ -164,8 +173,12 @@ async function poll(id, first=false){
           frame.hidden=false
         }
       }
-    } else statusLine.textContent=data.state==="loading"?meta.loading:
-      data.seconds<1780?"Preparing a fresh machine. A first launch can take several minutes.":"Starting a private sandbox…"
+    } else {
+      timer.textContent="Starting…"
+      statusLine.textContent=(data.state==="loading"?meta.loading:
+        data.waited>20?"Preparing a fresh machine. A first launch can take several minutes.":"Starting a private sandbox…")+
+        " Your "+minutes+" minutes begin when the app is ready."
+    }
     if(!document.hidden || appWindow) nextCheck=setTimeout(()=>poll(id),data.state==="ready"?25000:1800)
   } catch(error) {
     if(session===id) end(error.message)
@@ -214,21 +227,24 @@ document.addEventListener("visibilitychange",()=>{
   clearTimeout(nextCheck)
   if((!document.hidden || appWindow) && session) poll(session)
 })
+// Closing or leaving this tab deletes the sandbox. A beacon survives the page; if the browser
+// refuses it, a keepalive request is the second attempt. The server's idle cleanup is the third.
 window.addEventListener("pagehide",()=>{
   if(!session) return
-  navigator.sendBeacon("/api/end",new Blob([JSON.stringify({id:session})],{type:"application/json"}))
+  const body=JSON.stringify({id:session})
+  let sent=false
+  try { sent=navigator.sendBeacon("/api/end",new Blob([body],{type:"application/json"})) } catch { /* fall through */ }
+  if(!sent) fetch("/api/end",{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:true}).catch(()=>{})
   reset("Session closed.")
 })
 function configure(data){
   if(!data.configured || data.project!==project){
     entry.hidden=true
-    statusLine.textContent="The private pilot is awaiting activation. No session has started."
+    statusLine.textContent="Trials are switched off right now. No session has started."
     return
   }
   if(project==="voicestudio") get("intro").textContent+=data.speech?
     " Generate a line with ElevenLabs or use the sample chime.":" Sample audio only. Speech generation is turned off."
-  get("invite-field").hidden=!data.invite
-  get("invite").required=data.invite
   start.disabled=false
 }
 configure(config)

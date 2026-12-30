@@ -17,9 +17,9 @@ func TestPreviewAccess(t *testing.T) {
 	}))
 	defer upstream.Close()
 	u, _ := url.Parse(upstream.URL)
-	const invitation = "only-used-in-a-local-unit-test"
+	const accessCode = "only-used-in-a-local-unit-test"
 	var ready bool
-	h := gate(u, invitation, func() bool { return ready }, true)
+	h := gate(u, accessCode, func() bool { return ready }, true)
 	request := func(path, pass string, cookie *http.Cookie, status int) *httptest.ResponseRecorder {
 		method := "GET"
 		if pass != "" {
@@ -44,9 +44,9 @@ func TestPreviewAccess(t *testing.T) {
 	request("/_arcade/health", "", nil, 200)
 	request("/", "", nil, 401)
 	request("/_arcade/login", "incorrect", nil, 401)
-	w := request("/_arcade/login", invitation, nil, 303)
+	w := request("/_arcade/login", accessCode, nil, 303)
 	cookie := w.Result().Cookies()[0]
-	if !cookie.Secure || !cookie.HttpOnly || cookie.Value == invitation {
+	if !cookie.Secure || !cookie.HttpOnly || cookie.Value == accessCode {
 		t.Fatal("session cookie")
 	}
 	request("/", "", cookie, 204)

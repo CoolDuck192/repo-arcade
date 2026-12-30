@@ -15,9 +15,9 @@ export function verificationTarget(env){
   return env.ARCADE_VERIFY_RELEASE.split("@")[2]??"fider"
 }
 
-// Exercise the ordinary invite, cookie, proxy and teardown routes inside the launcher.
+// Exercise the ordinary start, cookie, proxy and teardown routes inside the launcher.
 // No user credentials, cookies, preview URLs or provider errors belong in the result.
-export async function verifyRelease(server,sessions,origin,invite,project="gnm"){
+export async function verifyRelease(server,sessions,origin,project="gnm"){
   const address=server.address()
   if(!address || typeof address==="string" || sessions.active) return "skipped"
   const base="http://127.0.0.1:"+address.port
@@ -32,10 +32,10 @@ export async function verifyRelease(server,sessions,origin,invite,project="gnm")
     if(action==="desktop/input")return {data:response.status}
     return {data:await response.json(),cookie:response.headers.get("set-cookie")?.split(";")[0]}
   }
-  let phase="invite"
+  let phase="start"
   let result
   try {
-    const {data,cookie}=await post("start",{invite,project})
+    const {data,cookie}=await post("start",{project})
     if(data.state!=="preparing" || !cookie) throw Error("Start unavailable")
     phase="provisioning"
     const deadline=Date.now()+440_000

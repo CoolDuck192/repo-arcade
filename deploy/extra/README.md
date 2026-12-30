@@ -1,6 +1,6 @@
 # Additional desktop trials
 
-These five projects use the existing invite, signed preview and session budget. The launcher runs one trial at a time. All five use disposable Daytona guests with outbound networking blocked, a three-minute idle timeout and a 30-minute lifetime. No new Render services, permanent volumes, provider accounts or visitor API keys are required. Starts use Daytona compute and image builds can use its build cache.
+These five projects use the existing signed preview and session budget. The launcher runs one trial at a time. All five use disposable Daytona guests with outbound networking blocked, a three-minute idle timeout and a 10-minute test. No new Render services, permanent volumes, provider accounts or visitor API keys are required. Starts use Daytona compute and image builds can use its build cache.
 
 | Project and upstream source | What runs in the sandbox | Browser check |
 |---|---|---|
@@ -29,4 +29,4 @@ npm run test:e2e
 
 `deploy/kin/build.mjs` pins the source and bundles the selected functions into `kin.mjs`. Keep the upstream license with it. `deploy/forge/pack.mjs` packs only the tracked web files and license, plus the three checksum-pinned assets excluded from upstream Git. The optional second argument is a local asset directory. The resulting `forge.tar.gz` is uploaded to each new Forge sandbox. It is never served by the public catalog.
 
-During a release, use the normal invite flow and check that a newly created trial is deleted after closing it. The existing one-shot release flag also accepts `serverbox` for a single revision during the existing three-minute window. Ordinary deploys and health checks start no trials.
+During a release, use the normal start flow and check that a newly created trial is deleted after closing it. The existing one-shot release flag also accepts `serverbox` for a single revision during the existing three-minute window. Ordinary deploys and health checks start no trials.

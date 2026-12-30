@@ -19,8 +19,8 @@ async function setup(t,elevenKey=""){
       }
     }
   }
-  const origin="https://arcade.example",invite="i".repeat(32),id="1".repeat(64)
-  const {app,sessions}=createApp(client,{origin,invite,elevenKey,enabled:["voicestudio"]})
+  const origin="https://arcade.example",id="1".repeat(64)
+  const {app,sessions}=createApp(client,{origin,elevenKey,enabled:["voicestudio"]})
   const server=app.listen(0,"127.0.0.1")
   await new Promise(r=>server.once("listening",r))
   t.after(async ()=>{await sessions.end(id);server.close();assert.ok(disposed)})
@@ -37,9 +37,9 @@ async function setup(t,elevenKey=""){
   assert.ok(!elevenKey||!JSON.stringify(details).includes(elevenKey))
   assert.equal((await (await request(base+"/trial-config")).json()).configured,false)
   for(const project of ["gnm","constructor","custom",["voicestudio"]])
-    assert.equal((await post("start",{invite,project})).status,503)
+    assert.equal((await post("start",{project})).status,503)
   assert.equal(launches.length,0)
-  const launch=await post("start",{project:"voicestudio",invite})
+  const launch=await post("start",{project:"voicestudio"})
   cookie=launch.headers.get("set-cookie").split(";")[0]
   await sessions.active.job
   assert.equal(launches.length,1)

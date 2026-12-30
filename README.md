@@ -4,7 +4,7 @@ A terminal-inspired catalog of GitHub projects that visitors can try in a privat
 
 ![The Repo Arcade catalog](docs/arcade.png)
 
-The [catalog](https://repo-arcade.onrender.com/) and [invite-only launcher](https://repo-arcade-play.onrender.com/) run on Render. Each details panel checks availability before offering Run. The launcher hosts the original four trials and the enabled expansion in disposable Daytona sandboxes. See [app setup and optional ElevenLabs speech](docs/app-pilots.md), [GNM](docs/gnm-pilot.md), the [hosting comparison](docs/hosting.md) and [cost calculator](docs/costs.html).
+The [catalog](https://repo-arcade.onrender.com/) and the [launcher](https://repo-arcade-play.onrender.com/) run on Render. Trials are open to everyone, with no account and no invite. A trial lasts 10 minutes from the moment the app is ready, and one runs at a time. Each details panel checks availability before offering Run. The launcher hosts the original four trials and the enabled expansion in disposable Daytona sandboxes. See [app setup and optional ElevenLabs speech](docs/app-pilots.md), [GNM](docs/gnm-pilot.md), the [hosting comparison](docs/hosting.md) and [cost calculator](docs/costs.html).
 
 Open Details to visit the upstream repository. Source opens the reviewed revision or the vendor repository for a binary release. The theme menu also offers Pause scene. The animation respects reduced motion preferences.
 
@@ -48,9 +48,9 @@ docker compose --env-file .env.local --profile gnm ps
 docker compose --env-file .env.local --profile gnm stop
 ```
 
-Substitute any profile from the table. Use the exact localhost URLs above. A browser with secure cookie support on localhost is required. Enter the local `ARCADE_ACCESS` value from `.env.local` at the invite screen. VoiceStudio also requests the local `OMNIVOICE_API_KEY` as its backend credential. Keep credentials out of the catalog, URLs and screenshots.
+Substitute any profile from the table. Use the exact localhost URLs above. A browser with secure cookie support on localhost is required. Enter the local `ARCADE_ACCESS` value from `.env.local` at the access code screen. VoiceStudio also requests the local `OMNIVOICE_API_KEY` as its backend credential. Keep credentials out of the catalog, URLs and screenshots.
 
-The gateway checks readiness at `/_arcade/health` and invalidates its one-hour invitation session at `/_arcade/logout`. Native app authentication remains separate. Local cookies are scoped to a hostname across ports, so use a separate browser context for each simultaneous app. Stopping the containers preserves named volumes. These shared installations are for trusted testers with disposable sample data. The first operator must finish account setup privately before inviting other people.
+The gateway checks readiness at `/_arcade/health` and invalidates its one-hour access session at `/_arcade/logout`. Native app authentication remains separate. Local cookies are scoped to a hostname across ports, so use a separate browser context for each simultaneous app. Stopping the containers preserves named volumes. These shared installations are for trusted testers with disposable sample data. The first operator must finish account setup privately before sharing the access code.
 
 ![Interactive GNM head generated locally](docs/gnm.png)
 

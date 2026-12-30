@@ -26,7 +26,7 @@ test("every public trial maps to a pinned image or local build and a known comma
   assert.throws(()=>definition("../../app"))
   const sessions=new Sessions(null,{budget:1})
   assert.equal(sessions.start("tab","__proto__").state,"failed")
-  assert.equal(sessions.remaining,1)
+  assert.equal(sessions.starts.length,0)
 })
 
 test("peer substitutions preserve protocols, names and secret material",()=>{
@@ -88,9 +88,9 @@ test("reject an application redirect outside its own preview",async t=>{
   assert.equal(await probeImage(s,definition(s.project),2),false)
 })
 
-test("only the invited session can read its own app credentials",async t=>{
+test("only the session that started a trial can read its app credentials",async t=>{
   const origin="https://trial.example"
-  const {app,sessions}=createApp({},{origin,invite:"a".repeat(32)})
+  const {app,sessions}=createApp({},{origin})
   const server=app.listen(0,"127.0.0.1")
   await new Promise(resolve=>server.once("listening",resolve))
   t.after(()=>server.close())
