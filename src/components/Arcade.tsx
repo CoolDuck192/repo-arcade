@@ -4,7 +4,7 @@ import {
   CodeXml, Command, FolderOpen, Grid2x2, List, Monitor, Pause, Play, Search,
   Shuffle, Terminal, X,
 } from "lucide-react"
-import { matchProjects, parseCommand, themes, forge, repository, source, pageSize, type Project, type Theme } from "../lib/catalog"
+import { matchProjects, parseCommand, themes, forge, repository, source, pageSize, type Category, type Project, type Theme } from "../lib/catalog"
 import {ProjectArt} from "./ProjectArt"
 
 const examples = [
@@ -21,7 +21,7 @@ function storeValue(key: string, value: string) {
   try { localStorage.setItem("repo-arcade-" + key, value) } catch { /* Browsing with storage disabled */ }
 }
 
-type Props = {projects: Project[], computer?: ReactNode, children: ReactNode}
+type Props = {projects: Project[], categories?: Category[], computer?: ReactNode, children: ReactNode}
 export default function Arcade({projects, computer, children}: Props) {
   const [theme, setTheme] = useState<Theme>("Phosphor")
   const [paused, setPaused] = useState(false)

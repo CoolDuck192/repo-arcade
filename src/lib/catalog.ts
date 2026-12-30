@@ -13,11 +13,26 @@ export type Project = {
   pilot?: string
   cover?: string
   tip?: string
+  /** Set at build time from categories.json. */
+  group?: string
+  /** A catalog entry with source links only. It has no trial build. */
+  listing?: boolean
+  /** Where a listing was found, for example "GitHub trending". */
+  origin?: string
+  /** GitHub stars when the catalog was last refreshed. */
+  stars?: number
 }
+export type Category = {name: string, group: string, summary: string}
 
-export function validateCatalog(entries: Project[]) {
+export function validateCatalog(entries: Project[], categories?: Category[]) {
   const ids = new Set<string>()
+  const known = categories && new Set(categories.map(c => c.name))
+  if (categories && known!.size !== categories.length) throw new Error("Duplicate category name")
+  for (const c of categories ?? []) {
+    if (!c.name?.trim() || !c.group?.trim() || typeof c.summary !== "string") throw new Error("Each category needs a name, a group and a summary")
+  }
   for (const p of entries) {
+    if (known && !known.has(p.category)) throw new Error(p.id + " uses the unknown category " + p.category)
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id) || ids.has(p.id)) {
       throw new Error("Missing, duplicate or invalid project ID: " + p.id)
     }

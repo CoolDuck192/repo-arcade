@@ -1,7 +1,10 @@
 import core from "../data/projects.json" with {type:"json"}
 import profiles from "../../deploy/catalog/apps.json" with {type:"json"}
 import releases from "../../deploy/catalog/releases.json" with {type:"json"}
-import {validateCatalog, type Project} from "./catalog"
+import listed from "../data/listings.json" with {type:"json"}
+import taxonomy from "../data/categories.json" with {type:"json"}
+import starCounts from "../data/stars.json" with {type:"json"}
+import {validateCatalog, type Category, type Project} from "./catalog"
 
 const reasons: Record<string,string>={
   terms:"Awaiting confirmation of hosting terms.",
@@ -19,4 +22,12 @@ const additions:Project[]=profiles.map(({id,name,summary,category,language,host,
     status==="isolated"?"End the session from the launcher when finished.":""].filter(Boolean).join(" ")
   return {...project,pilot:"https://repo-arcade-play.onrender.com/try/"+id,tip}
 })
-export const projects=validateCatalog([...core,...additions.sort((a,b)=>Number(!!a.pending)-Number(!!b.pending))])
+// Listings are source-only entries: no trial build and no launcher request.
+const listings:Project[]=(listed as Project[]).map(p=>({...p,listing:true}))
+const groups=new Map((taxonomy as Category[]).map(c=>[c.name,c.group]))
+const stars:Record<string,number>=starCounts
+const all=[...core,...additions.sort((a,b)=>Number(!!a.pending)-Number(!!b.pending)),...listings]
+export const projects=validateCatalog(all,taxonomy as Category[]).map(p=>({...p,group:groups.get(p.category),
+  ...(Number.isFinite(stars[p.repository])?{stars:stars[p.repository]}:{})}))
+// Only categories that hold at least one project, in the order of categories.json.
+export const categories:Category[]=(taxonomy as Category[]).filter(c=>projects.some(p=>p.category===c.name))

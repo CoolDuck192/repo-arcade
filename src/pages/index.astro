@@ -6,7 +6,7 @@ import Arcade from "../components/Arcade"
 import Wordmark from "../components/Wordmark.astro"
 import Computer from "../components/Computer.astro"
 import Sky from "../components/Sky.astro"
-import { projects } from "../lib/projects"
+import { projects, categories } from "../lib/projects"
 const catalog = projects.map(project =>
   process.env.ARCADE_GNM_PILOT === "enabled" && project.id === "gnm"
     ? { ...project, launch: "/try/gnm" }
@@ -32,7 +32,7 @@ const catalog = projects.map(project =>
     </script>
   </head>
   <body style="--landscape: url(/valley.svg)">
-    <Arcade projects={catalog} client:load>
+    <Arcade projects={catalog} categories={categories} client:load>
       <Fragment slot="computer"><Sky /><Computer /></Fragment>
       <Wordmark />
     </Arcade>
