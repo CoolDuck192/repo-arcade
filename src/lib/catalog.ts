@@ -23,6 +23,8 @@ export type Project = {
   stars?: number
 }
 export type Category = {name: string, group: string, summary: string}
+/** The places a listing can come from. */
+export const listingOrigins = ["GitHub trending", "Awesome Edge Computing", "Editor's pick"]
 
 export function validateCatalog(entries: Project[], categories?: Category[]) {
   const ids = new Set<string>()
@@ -56,6 +58,10 @@ export function validateCatalog(entries: Project[], categories?: Category[]) {
     if (p.cover && !/^\/covers\/[\w-]+\.(svg|png|webp)$/.test(p.cover)) {
       throw new Error("Expected local cover art for " + p.id)
     }
+    if (p.origin === undefined ? p.listing : !listingOrigins.includes(p.origin)) {
+      throw new Error(p.id + " needs one of these origins: " + listingOrigins.join(", "))
+    }
+    if (p.listing && (p.launch || p.pilot)) throw new Error("A listing has no trial build: " + p.id)
   }
   return entries
 }
