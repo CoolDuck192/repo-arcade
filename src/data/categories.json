@@ -1,102 +1,222 @@
 [
   {
-    "name": "3D & AI",
-    "group": "Self-hosted apps",
-    "summary": ""
-  },
-  {
-    "name": "Audio",
-    "group": "Self-hosted apps",
-    "summary": ""
-  },
-  {
     "name": "Business",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Run customer, support, booking and back-office work."
   },
   {
     "name": "Communication",
     "group": "Self-hosted apps",
-    "summary": ""
-  },
-  {
-    "name": "Development",
-    "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Chat, mail, forums, newsletters and video calls."
   },
   {
     "name": "Files",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Store, sync, share and convert files."
   },
   {
     "name": "Finance",
     "group": "Self-hosted apps",
-    "summary": ""
-  },
-  {
-    "name": "Fitness",
-    "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Track budgets, accounts and investments."
   },
   {
     "name": "Home",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Run a household: stock, recipes, vehicles, fitness, trips and devices."
   },
   {
     "name": "Media",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Stream music, video, books and comics from your own library."
   },
   {
     "name": "Monitoring",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Watch servers, uptime, logs and notifications on dashboards."
   },
   {
     "name": "Notes",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Write notes, wikis and team documentation."
   },
   {
     "name": "Photography",
     "group": "Self-hosted apps",
-    "summary": ""
-  },
-  {
-    "name": "Planning",
-    "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Organize, browse and share photo collections."
   },
   {
     "name": "Productivity",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Plan tasks, schedules, documents and courses."
   },
   {
     "name": "Reading",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Follow feeds, save articles and keep bookmarks."
   },
   {
     "name": "Search",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Search the web or your own data."
   },
   {
     "name": "Security",
     "group": "Self-hosted apps",
-    "summary": ""
-  },
-  {
-    "name": "Utilities",
-    "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Manage sign-in, passwords and network protection."
   },
   {
     "name": "Websites",
     "group": "Self-hosted apps",
-    "summary": ""
+    "summary": "Publish sites, shorten links and measure traffic."
+  },
+  {
+    "name": "AI agents",
+    "group": "AI",
+    "summary": "Assistants that plan, browse and act for you."
+  },
+  {
+    "name": "Agent skills",
+    "group": "AI",
+    "summary": "Skill packs, plugins and guides for coding agents."
+  },
+  {
+    "name": "AI app builders",
+    "group": "AI",
+    "summary": "Build retrieval, document and workflow pipelines for AI apps."
+  },
+  {
+    "name": "Image and video generation",
+    "group": "AI",
+    "summary": "Generate and edit pictures and video with open models."
+  },
+  {
+    "name": "Local models",
+    "group": "AI",
+    "summary": "Run, chat with and fine-tune models on your own hardware."
+  },
+  {
+    "name": "Development",
+    "group": "Developer tools",
+    "summary": "Host code, build backends, test APIs and automate workflows."
+  },
+  {
+    "name": "Editors and command line",
+    "group": "Developer tools",
+    "summary": "Edit code and work faster in a terminal."
+  },
+  {
+    "name": "3D and animation",
+    "group": "Creative and games",
+    "summary": "Model, animate and stage 3D scenes and characters."
+  },
+  {
+    "name": "Art and design",
+    "group": "Creative and games",
+    "summary": "Draw, paint, sketch diagrams and design interfaces."
+  },
+  {
+    "name": "Audio",
+    "group": "Creative and games",
+    "summary": "Record, edit, generate and transcribe sound and speech."
+  },
+  {
+    "name": "Game engines",
+    "group": "Creative and games",
+    "summary": "Build 2D and 3D games and the levels inside them."
+  },
+  {
+    "name": "Games",
+    "group": "Creative and games",
+    "summary": "Play open-source games, from strategy to kart racing."
+  },
+  {
+    "name": "Edge platforms",
+    "group": "Edge computing",
+    "summary": "Deploy and manage services on machines near the user."
+  },
+  {
+    "name": "Edge Kubernetes",
+    "group": "Edge computing",
+    "summary": "Extend Kubernetes clusters to edge sites and small devices."
+  },
+  {
+    "name": "WebAssembly runtimes",
+    "group": "Edge computing",
+    "summary": "Run WebAssembly modules outside the browser."
+  },
+  {
+    "name": "IoT messaging",
+    "group": "Edge computing",
+    "summary": "Pass messages between devices, sensors and services."
+  },
+  {
+    "name": "Network and system tools",
+    "group": "Edge computing",
+    "summary": "Shape, switch and inspect networks and hosts."
+  },
+  {
+    "name": "Benchmarks and datasets",
+    "group": "Edge computing",
+    "summary": "Measure edge systems and study recorded traces."
+  },
+  {
+    "name": "Reading lists",
+    "group": "Edge computing",
+    "summary": "Curated lists of edge computing projects and resources."
+  },
+  {
+    "name": "On-device inference",
+    "group": "Edge AI",
+    "summary": "Run neural networks on phones, boards and microcontrollers."
+  },
+  {
+    "name": "Model compression",
+    "group": "Edge AI",
+    "summary": "Shrink models by pruning, quantizing and architecture search."
+  },
+  {
+    "name": "Distributed inference",
+    "group": "Edge AI",
+    "summary": "Split a model's work between devices, edge and cloud."
+  },
+  {
+    "name": "Federated learning",
+    "group": "Edge AI",
+    "summary": "Train shared models without pooling the data."
+  },
+  {
+    "name": "Edge AI applications",
+    "group": "Edge AI",
+    "summary": "Ready-made AI services and detectors for edge devices."
+  },
+  {
+    "name": "Cloud simulators",
+    "group": "Simulators",
+    "summary": "Model data centres, scheduling and serverless platforms."
+  },
+  {
+    "name": "Fog and edge simulators",
+    "group": "Simulators",
+    "summary": "Test placement and offloading across fog and edge nodes."
+  },
+  {
+    "name": "Network simulators",
+    "group": "Simulators",
+    "summary": "Simulate wired, wireless and named-data networks."
+  },
+  {
+    "name": "Network emulators",
+    "group": "Simulators",
+    "summary": "Run real software on virtual network topologies."
+  },
+  {
+    "name": "Vehicle and mobility simulators",
+    "group": "Simulators",
+    "summary": "Simulate traffic, vehicles and their communication."
+  },
+  {
+    "name": "Hardware simulators",
+    "group": "Simulators",
+    "summary": "Model processors and whole computers in software."
   }
 ]

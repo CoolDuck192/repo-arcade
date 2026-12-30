@@ -6,6 +6,7 @@
     "expansion": "node scripts/expansion-report.mjs",
     "check:expansion": "node scripts/check-expansion.mjs",
     "compare:catalog": "node scripts/compare-catalog.mjs",
+    "refresh:listings": "node scripts/refresh-listings.mjs",
     "dev": "astro dev --host 0.0.0.0",
     "build": "astro build",
     "build:pilot": "ARCADE_GNM_PILOT=enabled astro build --outDir ./dist-pilot",
