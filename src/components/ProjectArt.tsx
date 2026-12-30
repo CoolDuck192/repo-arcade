@@ -1,35 +1,75 @@
 import {
-  AudioLines,BookOpen,Boxes,BriefcaseBusiness,CalendarDays,Camera,ChartNoAxesCombined,CodeXml,
-  Database,FileCode2,FolderOpen,Globe,HeartPulse,House,KeyRound,Layers,MessagesSquare,
-  NotebookPen,Radio,Rss,Server,ShieldCheck,SquareTerminal,Workflow, type LucideIcon,
+  Activity,AudioLines,BookOpen,Box,Boxes,BrainCircuit,BriefcaseBusiness,CalendarDays,Camera,ChartNoAxesCombined,
+  Clapperboard,CodeXml,Database,FlaskConical,FolderOpen,Gamepad2,Globe,HeartPulse,House,Layers,MessagesSquare,
+  Network,NotebookPen,ShieldCheck,SquareTerminal,Waypoints,Workflow,Wrench, type LucideIcon,
 } from "lucide-react"
 import type {Project} from "../lib/catalog"
-import type {CSSProperties} from "react"
 
-const icons:Record<string,LucideIcon>={
-  Development:SquareTerminal,Finance:ChartNoAxesCombined,Communication:MessagesSquare,
-  Reading:BookOpen,Media:AudioLines,Monitoring:Radio,Notes:NotebookPen,Photography:Camera,
-  Business:BriefcaseBusiness,Productivity:Layers,Security:ShieldCheck,Websites:Globe,Files:FolderOpen,
-  Home:House,Fitness:HeartPulse,Planning:CalendarDays,
-  n8n:Workflow,activepieces:Workflow,pocketbase:Database,nocodb:Database,baserow:Database,
-  "code-server":FileCode2,bytestash:CodeXml,beszel:Server,freshrss:Rss,miniflux:Rss,vaultwarden:KeyRound,
+// The picture on a screen follows the words a project is filed under, not a fixed list of category names.
+const signs:[RegExp,LucideIcon][]=[
+  [/\b(3d|mesh|render|cad)/,Box],
+  [/\b(ai|llm|models?|agents?|assistants?|neural|inference|machine learning)\b/,BrainCircuit],
+  [/\b(audio|music|voice|speech|podcast|sound)/,AudioLines],
+  [/\b(photo|image|camera|gallery)/,Camera],
+  [/\b(video|media|stream|movie|film)/,Clapperboard],
+  [/\b(games?|emulat|engines?)\b/,Gamepad2],
+  [/\b(simulat|benchmark|dataset|test data)/,FlaskConical],
+  [/\b(edge|iot|cluster|kubernetes|orchestrat|fog)/,Network],
+  [/\b(network|proxy|vpn|dns|routing)/,Waypoints],
+  [/\b(monitor|metrics|logs|uptime|observab|analytics|dashboard)/,Activity],
+  [/\b(security|password|auth|vault|secret|identity)/,ShieldCheck],
+  [/\b(financ|budget|invoic|accounting|money)/,ChartNoAxesCombined],
+  [/\b(chat|forum|communit|communicat|messag|mail|help desk)/,MessagesSquare],
+  [/\b(reading|rss|feed|books?|bookmark|news|articles?)\b/,BookOpen],
+  [/\b(notes?|wiki|docs|document|knowledge|writing)/,NotebookPen],
+  [/\b(files?|sync|backup|drive)\b/,FolderOpen],
+  [/\b(home|house|recipe|grocer|inventory)/,House],
+  [/\b(fitness|health|workout)/,HeartPulse],
+  [/\b(calendar|planning|schedul|booking|events?)\b/,CalendarDays],
+  [/\b(business|crm|erp|sales|commerce|shop)/,BriefcaseBusiness],
+  [/\b(workflow|automation|pipeline)/,Workflow],
+  [/\b(productiv|kanban|tasks?|todo)\b/,Layers],
+  [/\b(databases?|sql|storage)\b/,Database],
+  [/\b(terminal|shell|cli|command line)\b/,SquareTerminal],
+  [/\b(websites?|web|cms|blog|search)\b/,Globe],
+  [/\b(develop|code|git|editor|api|devops)/,CodeXml],
+  [/\b(utilit|tools?)\b/,Wrench],
+]
+function sign(p:Project){
+  for(const text of [p.category,p.name+" "+p.summary]){
+    const found=signs.find(([words])=>words.test(text.toLowerCase()))
+    if(found)return found[1]
+  }
+  return Boxes
 }
-const colors=["#88ffd5","#c2a2ff","#ffbb87","#89d4ff","#ffd979","#ffa5ce"]
+// Four attract screens, chosen by the pinned revision so a project always gets the same one.
+function backdrop(seed:number){
+  switch(seed%4){
+    case 0:return <g>
+      {[-3,-2,-1,0,1,2,3].map(i=><path key={i} d={"M140 70L"+(140+i*70)+" 132"}/>)}
+      {[70,75,83,95,112].map(y=><path key={y} d={"M0 "+y+"H280"}/>)}
+    </g>
+    case 1:return <g>
+      {[26,52,78,104,130].map(r=><circle key={r} cx="140" cy="66" r={r}/>)}
+      <path d="M0 66H280M140 0V132M140 66L262 12"/>
+    </g>
+    case 2:return <g>
+      {Array.from({length:14},(_,i)=>{
+        const height=14+((seed>>(i%11))%7)*11
+        return <path key={i} d={"M"+(4+i*20)+" 132v-"+height+"h13v"+height}/>
+      })}
+    </g>
+    default:return <g>
+      {[[268,122],[212,96],[160,72],[114,52],[74,34]].map(([w,h])=><rect key={w} x={140-w/2} y={66-h/2} width={w} height={h}/>)}
+      <path d="M6 5L103 49M274 5L177 49M6 127L103 83M274 127L177 83"/>
+    </g>
+  }
+}
 export function ProjectArt({project:p}:{project:Project}){
-  const Icon=icons[p.id]||icons[p.category]||Boxes
-  const seed=parseInt(p.revision.slice(0,5),16)
-  const style={"--ink":colors[seed%colors.length]} as CSSProperties
-  return <span className="project-art" style={style} aria-hidden="true">
-    <svg viewBox="0 0 280 128" fill="none" stroke="currentColor" strokeWidth="1.3">
-      {[-1,1].map(side=><g key={side} transform={"translate(140 64) scale("+side+" 1)"}>
-        {[-2,-1,0,1,2].map(i=>{
-          const end=71+((seed>>(i+2))%53)
-          const y=i*16
-          return <g key={i}><path d={"M28 "+i*8+" h18 l"+Math.abs(i)*8+" "+i*8+" H"+end}/>
-            <rect x={end} y={y-2} width="4" height="4" fill="currentColor"/></g>
-        })}
-      </g>)}
-    </svg>
-    <span className="chip"><Icon size={34} strokeWidth={1.65}/></span>
+  const Icon=sign(p)
+  const seed=parseInt(p.revision.slice(0,6),16)
+  return <span className="project-art" aria-hidden="true">
+    <svg viewBox="0 0 280 132" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" strokeWidth="1.2">{backdrop(seed)}</svg>
+    <Icon size={44} strokeWidth={1.5}/>
   </span>
 }

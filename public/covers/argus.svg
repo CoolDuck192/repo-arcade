@@ -1,14 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 68" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <radialGradient id="bg" r=".76"><stop stop-color="#193d58"/><stop offset="1" stop-color="#11152a"/></radialGradient>
-    <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path fill="#8deaff" opacity=".23" d="M2 2h.7v.7H2z"/></pattern>
-  </defs>
-  <path fill="url(#bg)" d="M0 0h144v68H0z"/><path fill="url(#grid)" d="M0 0h144v68H0z"/>
-  <path fill="#0b132b" stroke="#61b6d3" stroke-width="1.5" d="M39 12h66v3h3v38h-3v3H39v-3h-3V15h3z"/>
-  <path fill="#234b68" d="M37 16h3v-3h64v3h3v5H37z"/>
-  <path fill="#8deaff" d="M41 16h3v3h-3zm6 0h3v3h-3zm6 0h3v3h-3zm42 1h8v1h-8z"/>
-  <path fill="#377294" d="M42 27h12v2H42zm0 6h8v2h-8zm0 6h12v2H42zm0 6h9v2h-9z"/>
-  <path fill="url(#grid)" d="M60 24h44v27H60z"/>
-  <path fill="none" stroke="#71ffd1" stroke-width="2" d="M59 40h7v-6h4v6h5V27h5v20h5V36h5v5h5v-9h5v5h4"/>
-  <path fill="#6de7fa" d="M18 19h2v2h2v2h-2v2h-2v-2h-2v-2h2zm104 26h2v2h2v2h-2v2h-2v-2h-2v-2h2zM27 44h2v2h-2zm89-26h2v2h-2z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 68" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <radialGradient id="bg" cx=".5" cy=".55" r=".75"><stop stop-color="#113232"/><stop offset="1" stop-color="#030306"/></radialGradient>
+ <filter id="glow" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.3"/></filter>
+</defs>
+<path fill="url(#bg)" d="M0 0h144v68H0z"/>
+<path fill="none" stroke="#3fe6d2" stroke-width=".45" opacity=".22" d="M3 2.5h138v63h-138zM17.5 9.5h109v49h-109zM31 15.5h82v37h-82zM43 20.5h58v27h-58zM53 25h38v18h-38zM3 3L53 26M141 3L91 26M3 65L53 42M141 65L91 42"/>
+<g id="art" fill="none" stroke="#3fe6d2" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M24 11h96v46H24zM24 19h96"/>
+<path stroke-width="1.6" d="M29 15h.5M34 15h.5M39 15h.5"/>
+<path stroke-width=".8" d="M30 26h20M30 32h14M30 38h18M30 44h11M30 50h16"/>
+<path stroke-width=".5" opacity=".6" d="M56 24v28M56 52h60M56 38h60"/>
+<path stroke="#fff" d="M60 46L60 46L65 41L70 44L75 30L80 36L85 22L90 33L95 38L100 26L105 40L110 35L115 43"/>
+</g>
+<use href="#art" filter="url(#glow)" opacity=".75"/>
 </svg>

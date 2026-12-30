@@ -1,11 +1,11 @@
 ---
 import "@fontsource-variable/jetbrains-mono"
-import "@fontsource-variable/space-grotesk"
+import "@fontsource/press-start-2p/latin-400.css"
+import pixelFont from "@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2?url"
 import "../styles/arcade.css"
 import Arcade from "../components/Arcade"
-import Wordmark from "../components/Wordmark.astro"
-import Computer from "../components/Computer.astro"
-import Sky from "../components/Sky.astro"
+import Marquee from "../components/Marquee.astro"
+import Hall from "../components/Hall.astro"
 import { projects, categories } from "../lib/projects"
 const catalog = projects.map(project =>
   process.env.ARCADE_GNM_PILOT === "enabled" && project.id === "gnm"
@@ -19,10 +19,10 @@ const catalog = projects.map(project =>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Repo Arcade — Play with open source</title>
-    <meta name="description" content="Browse self-hosted projects, explore the source and try a private build with an invite." />
-    <meta name="theme-color" content="#0c0c14" />
+    <meta name="description" content="Browse open-source projects, read the source and try one free in a disposable sandbox for 10 minutes." />
+    <meta name="theme-color" content="#060609" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href="/valley.svg" />
+    <link rel="preload" as="font" type="font/woff2" href={pixelFont} crossorigin />
     <script is:inline>
       try {
         const theme = localStorage.getItem("repo-arcade-theme")
@@ -31,10 +31,10 @@ const catalog = projects.map(project =>
       } catch {}
     </script>
   </head>
-  <body style="--landscape: url(/valley.svg)">
+  <body>
     <Arcade projects={catalog} categories={categories} client:load>
-      <Fragment slot="computer"><Sky /><Computer /></Fragment>
-      <Wordmark />
+      <Fragment slot="scene"><Hall /></Fragment>
+      <Marquee />
     </Arcade>
   </body>
 </html>
