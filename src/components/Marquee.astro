@@ -1,0 +1,66 @@
+---
+// The sign over the door: REPO ARCADE in bent neon tube. Drawn here, no font and no borrowed art.
+// Each letter is one or two strokes on a 40 by 60 cell.
+const letters: Record<string, string> = {
+  R: "M0 60V0H22a15 15 0 0 1 0 30H0M19 30L38 60",
+  E: "M36 0H0V60H36M0 30H27",
+  P: "M0 60V0H22a15 15 0 0 1 0 30H0",
+  O: "M13 0H27a13 13 0 0 1 13 13V47a13 13 0 0 1-13 13H13a13 13 0 0 1-13-13V13a13 13 0 0 1 13-13Z",
+  A: "M0 60V17a17 17 0 0 1 17-17h6a17 17 0 0 1 17 17V60M0 37H40",
+  C: "M40 13a13 13 0 0 0-13-13H13a13 13 0 0 0-13 13V47a13 13 0 0 0 13 13H27a13 13 0 0 0 13-13",
+  D: "M0 0H21a19 19 0 0 1 19 19V41a19 19 0 0 1-19 19H0Z",
+}
+const step = 56
+const place = (word: string, start: number) => [...word].map((char, i) => ({char, x: start + i * step}))
+const repo = place("REPO", 0)
+const arcade = place("ARCADE", 4 * step + 26)
+const width = arcade[arcade.length - 1].x + 40
+const flicker = 2 // the C sputters now and then
+---
+<h1 class="marquee">
+  <span class="sr-only">Repo Arcade</span>
+  <svg viewBox={"-18 -20 " + (width + 36) + " 100"} width={width + 36} height="100" aria-hidden="true" fill="none"
+    stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      {Object.entries(letters).map(([char, d]) => <path id={"tube-" + char} d={d} />)}
+    </defs>
+    <g class="word first">
+      {repo.map(({char, x}) => <g class="letter">
+        <use href={"#tube-" + char} x={x} class="unlit" />
+        <use href={"#tube-" + char} x={x} class="lit" />
+        <use href={"#tube-" + char} x={x} class="core" />
+      </g>)}
+    </g>
+    <g class="word second">
+      {arcade.map(({char, x}, i) => <g class={i === flicker ? "letter sputter" : "letter"}>
+        <use href={"#tube-" + char} x={x} class="unlit" />
+        <use href={"#tube-" + char} x={x} class="lit" />
+        <use href={"#tube-" + char} x={x} class="core" />
+      </g>)}
+    </g>
+  </svg>
+</h1>
+<style>
+  .marquee { line-height: 0 }
+  svg { width: min(100%, 600px); height: auto; overflow: visible }
+  .unlit { stroke: #1c1c28; stroke-width: 7 }
+  .lit { stroke-width: 6.5 }
+  .core { stroke: #fff; stroke-width: 2; opacity: .88 }
+  .first .lit { stroke: var(--accent) }
+  .second .lit { stroke: var(--hot) }
+  .first { filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 20px color-mix(in srgb, var(--accent), transparent 45%)) }
+  .second { filter: drop-shadow(0 0 5px var(--hot)) drop-shadow(0 0 20px color-mix(in srgb, var(--hot), transparent 45%)) }
+  @media (prefers-reduced-motion: no-preference) {
+    .sputter .lit { animation: sputter 7s linear infinite }
+    .sputter .core { animation: sputter-core 7s linear infinite }
+  }
+  @keyframes sputter {
+    0%, 61%, 63%, 66%, 68.5%, 100% { opacity: 1 }
+    62%, 67% { opacity: .12 }
+    68% { opacity: .55 }
+  }
+  @keyframes sputter-core {
+    0%, 61%, 63%, 66%, 68.5%, 100% { opacity: .88 }
+    62%, 67%, 68% { opacity: 0 }
+  }
+</style>
